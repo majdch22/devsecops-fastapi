@@ -1,4 +1,16 @@
 .venv/
 __pycache__/
 .pytest_cache/
+
+# rapports generes par pytest / coverage
 report.xml
+coverage.xml
+htmlcov/
+.coverage
+
+# captures d'ecran et outils du compte-rendu
+screenshots/
+
+# divers
+.vscode/
+*.pdf

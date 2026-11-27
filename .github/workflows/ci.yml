@@ -1,4 +1,4 @@
-name: test
+name: CI
 
 on:
   push:
@@ -9,7 +9,25 @@ permissions:
   checks: write
 
 jobs:
+  # --- stage "code_quality" ------------------------------------------------
+  # Passe en premier : inutile de lancer les tests si la qualite du code
+  # ne tient pas. Les jobs du stage "test" dependent de celui-ci (needs).
+  pylint:
+    runs-on: ubuntu-latest
+    container: python:3.12-slim
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Analyse de la qualite du code (score /10)
+        run: pylint main.py test_main.py
+
+  # --- stage "test" --------------------------------------------------------
   run-test:
+    needs: pylint
     runs-on: ubuntu-latest
     container: python:3.12-slim
     steps:
@@ -34,3 +52,39 @@ jobs:
         uses: mikepenz/action-junit-report@v5
         with:
           report_paths: report.xml
+
+  calculate-coverage:
+    needs: pylint
+    runs-on: ubuntu-latest
+    container: python:3.12-slim
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Calcul du code coverage
+        run: |
+          pytest -v --cov=main \
+                    --cov-report=term \
+                    --cov-report=xml:coverage.xml \
+                    --cov-report=html \
+                    --cov-fail-under=90
+
+      - name: Affiche le coverage dans le resume du pipeline
+        if: always()
+        run: |
+          echo "## Code coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          pytest --cov=main --cov-report=term-missing -q | tail -n 10 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage reports as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            htmlcov/
