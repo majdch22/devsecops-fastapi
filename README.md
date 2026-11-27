@@ -80,10 +80,15 @@ passe sous **90 %** (`--cov-fail-under=90`).
 pylint main.py test_main.py
 ```
 
-Score de départ : **7.20/10** (13 avertissements). Corrections appliquées pour
-atteindre **10.00/10** : docstring de module, docstrings des deux classes
-pydantic, docstring de chacune des 9 fonctions, et suppression d'un import
-inutilisé (`Query`).
+Score de départ : **7.20/10**, soit 14 avertissements. Corrections appliquées
+pour atteindre **10.00/10** :
+
+| Code | Avertissement | Nombre |
+|---|---|---|
+| `C0114` | Docstring de module manquante | 2 |
+| `C0115` | Docstring de classe manquante (`Operands`, `Item`) | 2 |
+| `C0116` | Docstring de fonction manquante (8 dans `main.py`, 1 dans `test_main.py`) | 9 |
+| `W0611` | Import inutilisé (`Query`) | 1 |
 
 Le score maximal est obtenu **sans fichier de configuration ni directive
 `# pylint: disable`** : tous les avertissements ont été corrigés dans le code.

@@ -14,3 +14,4 @@ screenshots/
 # divers
 .vscode/
 *.pdf
+coverage-term.txt

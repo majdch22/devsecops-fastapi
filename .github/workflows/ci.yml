@@ -65,19 +65,25 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Calcul du code coverage
+        shell: bash
         run: |
+          # set -o pipefail : sans lui, le code de sortie serait celui de tee
+          # et l'echec de --cov-fail-under=90 passerait inapercu.
+          set -o pipefail
           pytest -v --cov=main \
-                    --cov-report=term \
+                    --cov-report=term-missing \
                     --cov-report=xml:coverage.xml \
                     --cov-report=html \
-                    --cov-fail-under=90
+                    --cov-fail-under=90 | tee coverage-term.txt
 
       - name: Affiche le coverage dans le resume du pipeline
         if: always()
+        shell: bash
         run: |
+          # Reutilise la sortie de l'etape precedente : pas de second run.
           echo "## Code coverage" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          pytest --cov=main --cov-report=term-missing -q | tail -n 10 >> "$GITHUB_STEP_SUMMARY"
+          tail -n 15 coverage-term.txt >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage reports as artifact
