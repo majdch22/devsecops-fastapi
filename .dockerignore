@@ -1,0 +1,39 @@
+# Seconde barriere contre VULN-08 : meme si un COPY trop large reapparait, ces
+# chemins ne peuvent pas entrer dans le contexte de build.
+
+# L'historique Git : un secret un jour commite puis retire y reste present,
+# et partirait donc en production avec l'image.
+.git/
+.github/
+.gitignore
+
+# Environnements et caches locaux
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Tests, documentation et rapports : aucune utilite a l'execution, et autant
+# d'informations sur la structure interne offertes a un attaquant.
+test_main.py
+docs/
+README.md
+*.md
+*.docx
+*.pdf
+htmlcov/
+coverage.xml
+report.xml
+.coverage
+coverage-term.txt
+
+# Configuration d'outillage
+.semgrep/
+docker-compose.yml
+Dockerfile
+requirements-dev.txt
+pyproject.toml
+uv.lock
+.python-version
+.vscode/
+zap-out/

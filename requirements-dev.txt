@@ -1,3 +1,12 @@
 # Dependances de developpement et d'integration continue.
-# L'image de production n'installe QUE requirements.txt (voir Dockerfile).
+#
+# Separees des dependances d'execution (corrige VULN-06) : pytest, pylint et
+# httpx n'ont aucune utilite a l'execution. Les livrer en production elargit
+# la surface d'attaque et fournit des outils prets a l'emploi a un attaquant
+# ayant obtenu un acces.
 -r requirements.txt
+
+httpx==0.28.1
+pytest==9.2.0
+pytest-cov==7.1.0
+pylint==4.1.4

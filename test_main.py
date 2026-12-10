@@ -1,4 +1,6 @@
-"""Tests unitaires de l'API Task Management (TP3)."""
+"""Tests unitaires de l'API Task Management (TP3 + durcissement DevSecOps)."""
+
+import os
 
 from fastapi.testclient import TestClient
 
@@ -6,6 +8,14 @@ import main
 from main import app
 
 client = TestClient(app)
+
+CLE_VALIDE = os.environ["API_KEY"]
+EN_TETE_AUTH = {"X-API-Key": CLE_VALIDE}
+
+
+# ---------------------------------------------------------------------------
+# Tests fonctionnels (TP3)
+# ---------------------------------------------------------------------------
 
 
 def test_root():
@@ -43,14 +53,12 @@ def test_soustraction_parametre_invalide():
 
 
 def test_greeting():
-    """Le greeting renvoie le message, le hostname et l'IP."""
+    """Le greeting renvoie le message de salutation."""
     response = client.get("/greeting?name=Majd")
     assert response.status_code == 200
     body = response.json()
     assert body["message"] == "Hello, Majd"
     assert body["developer"] == "Dev2"
-    assert body["hostname"]
-    assert body["IP"]
 
 
 def test_multiply():
@@ -84,9 +92,9 @@ def test_list_items():
 
 
 def test_remove_item():
-    """La suppression d'un item existant renvoie son id."""
+    """La suppression d'un item existant, avec cle valide, renvoie son id."""
     main.items[99] = main.Item(name="item99", description="item temporaire")
-    response = client.delete("/remove/99")
+    response = client.delete("/remove/99", headers=EN_TETE_AUTH)
     assert response.status_code == 200
     assert response.json() == {"deleted": 99, "developer": "Dev1"}
     assert 99 not in main.items
@@ -94,9 +102,77 @@ def test_remove_item():
 
 def test_remove_item_inexistant():
     """La suppression d'un item absent renvoie une erreur 404."""
-    response = client.delete("/remove/12345")
+    response = client.delete("/remove/12345", headers=EN_TETE_AUTH)
     assert response.status_code == 404
     assert response.json()["detail"] == "Item not found"
+
+
+# ---------------------------------------------------------------------------
+# Tests de non-regression de securite
+# ---------------------------------------------------------------------------
+#  Ces tests verrouillent les corrections apportees. Une chaine DevSecOps ne
+#  vaut que si les failles corrigees ne peuvent pas revenir : les scanners
+#  detectent les failles connues, ces tests empechent la regression.
+# ---------------------------------------------------------------------------
+
+
+def test_remove_sans_cle_api_est_refuse():
+    """VULN-02 : sans cle API, la suppression est refusee en 401."""
+    main.items[98] = main.Item(name="item98", description="ne doit pas disparaitre")
+    response = client.delete("/remove/98")
+    assert response.status_code == 401
+    # Verification essentielle : l'item est toujours la.
+    assert 98 in main.items
+    del main.items[98]
+
+
+def test_remove_avec_mauvaise_cle_est_refuse():
+    """VULN-02 : une cle invalide est refusee en 401."""
+    main.items[97] = main.Item(name="item97", description="ne doit pas disparaitre")
+    response = client.delete("/remove/97", headers={"X-API-Key": "mauvaise-cle"})
+    assert response.status_code == 401
+    assert 97 in main.items
+    del main.items[97]
+
+
+def test_greeting_ne_divulgue_plus_le_serveur():
+    """VULN-03 : hostname et IP ne sont plus exposes par la route publique."""
+    body = client.get("/greeting?name=Majd").json()
+    assert "hostname" not in body
+    assert "IP" not in body
+
+
+def test_en_tetes_de_securite_presents():
+    """VULN-10 : chaque reponse porte les en-tetes de securite attendus."""
+    entetes = client.get("/").headers
+    assert entetes["X-Content-Type-Options"] == "nosniff"
+    assert entetes["X-Frame-Options"] == "DENY"
+    assert entetes["Referrer-Policy"] == "no-referrer"
+    assert "default-src 'none'" in entetes["Content-Security-Policy"]
+    assert "max-age=" in entetes["Strict-Transport-Security"]
+
+
+def test_cors_refuse_une_origine_inconnue():
+    """VULN-01 : une origine non declaree ne recoit pas d'autorisation CORS."""
+    response = client.get("/", headers={"Origin": "https://site-malveillant.example"})
+    assert response.headers.get("access-control-allow-origin") is None
+
+
+def test_cors_accepte_une_origine_declaree():
+    """VULN-01 : l'origine declaree reste autorisee (non-regression metier)."""
+    origine = "http://localhost:3000"
+    response = client.get("/", headers={"Origin": origine})
+    assert response.headers.get("access-control-allow-origin") == origine
+
+
+def test_cors_ne_contient_aucun_joker():
+    """VULN-01 : le joker est interdit, meme via la variable d'environnement."""
+    assert "*" not in main.ORIGINES_AUTORISEES
+
+
+# ---------------------------------------------------------------------------
+# Tests de l'utilitaire reseau
+# ---------------------------------------------------------------------------
 
 
 class FailingSocket:

@@ -54,7 +54,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Analyse de la qualite du code (score /10)
-        run: pylint main.py test_main.py
+        run: pylint main.py test_main.py conftest.py
 
   semgrep:
     name: "1. SAST - Semgrep"

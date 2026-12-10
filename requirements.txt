@@ -1,6 +1,9 @@
-fastapi
-uvicorn
-httpx
-pytest
-pytest-cov
-pylint
+# Dependances d'EXECUTION uniquement. C'est ce fichier, et lui seul, qui est
+# installe dans l'image de production (voir Dockerfile).
+#
+# Versions epinglees (corrige VULN-04) : sans version exacte, deux builds du
+# meme code produisent deux logiciels differents, et surtout l'analyse de
+# composition (Trivy, pip-audit) n'a aucune version a comparer a sa base de
+# CVE -- elle echoue alors silencieusement en annoncant "0 vulnerabilite".
+fastapi==0.162.0
+uvicorn==0.54.0
