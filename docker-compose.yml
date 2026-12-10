@@ -1,0 +1,12 @@
+# Lancement local de l'application, et cible du scan DAST (OWASP ZAP).
+#   docker compose up --build
+#   -> API      : http://localhost:8000
+#   -> OpenAPI  : http://localhost:8000/openapi.json   (la cible de ZAP)
+services:
+  api:
+    build: .
+    image: devsecops-fastapi:local
+    container_name: devsecops-fastapi
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

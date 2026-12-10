@@ -1,0 +1,50 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file tracked by git with 2 Code rules:
+  Scanning 1 file with 2 python rules.
+                   
+                   
+┌─────────────────┐
+│ 2 Code Findings │
+└─────────────────┘
+           
+    main.py
+    ❯❱ semgrep.rules.fastapi-divulgation-infos-serveur
+          ❰❰ Blocking ❱❱
+          Cette route expose une information d'infrastructure (hostname ou adresse IP du serveur) dans sa
+          reponse HTTP. Ces donnees facilitent la reconnaissance d'un attaquant et ne doivent pas etre   
+          renvoyees a un client non authentifie. A retirer de la reponse ou a reserver a un endpoint     
+          d'administration protege.                                                                      
+                                                                                                         
+          104┆ "hostname": socket.gethostname(),
+   
+   ❯❯❱ semgrep.rules.fastapi-route-destructrice-sans-authentification
+          ❰❰ Blocking ❱❱
+          Cette route modifie ou supprime une ressource sans exiger d'authentification. Toute route DELETE ou
+          PUT doit declarer une dependance de securite, soit en parametre (`user = Depends(verifier)`), soit 
+          sur le decorateur (`dependencies=[Depends(verifier)]`). Sans cela, n'importe quel client anonyme   
+          peut detruire des donnees.                                                                         
+                                                                                                             
+          129┆ @app.delete("/remove/{item_id}")
+          130┆ def remove(item_id: int) -> dict:
+          131┆     """Supprime un item par son identifiant, ou retourne une erreur 404."""
+          132┆     if item_id not in items:
+          133┆         raise HTTPException(status_code=404, detail="Item not found")
+          134┆     del items[item_id]
+          135┆     return {"deleted": item_id, "developer": "Dev1"}
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 2
+ • Targets scanned: 1
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 2 rules on 1 file: 2 findings.

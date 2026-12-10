@@ -1,0 +1,3 @@
+# Dependances de developpement et d'integration continue.
+# L'image de production n'installe QUE requirements.txt (voir Dockerfile).
+-r requirements.txt

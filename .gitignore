@@ -7,11 +7,17 @@ report.xml
 coverage.xml
 htmlcov/
 .coverage
+coverage-term.txt
 
-# captures d'ecran et outils du compte-rendu
-screenshots/
+# sorties de scan generees localement
+# (les campagnes de mesure archivees dans docs/security/ sont, elles, versionnees)
+zap-out/
+*.sarif
+sbom.cdx.json
 
 # divers
 .vscode/
-*.pdf
-coverage-term.txt
+image.tar.gz
+
+# Les captures d'ecran du rapport sont versionnees : voir docs/screenshots/.
+# L'ancienne regle « screenshots/ » du TP3 les excluait, elle est levee ici.

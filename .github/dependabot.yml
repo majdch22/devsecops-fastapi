@@ -1,0 +1,42 @@
+# Dependabot ferme la boucle du DevSecOps.
+#
+# Semgrep, Trivy et pip-audit *detectent* les dependances vulnerables : ils
+# produisent un constat, que quelqu'un doit ensuite traiter a la main.
+# Dependabot *corrige* : il surveille les mises a jour, ouvre une Pull Request
+# avec le bump de version, et cette PR passe par le meme pipeline de securite
+# que n'importe quelle autre contribution.
+#
+# C'est le seul outil de la chaine qui produise une correction plutot qu'un
+# rapport.
+version: 2
+updates:
+
+  # Dependances Python de l'application et du developpement
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: ["dependances", "securite"]
+    commit-message:
+      prefix: "deps"
+
+  # Image de base du Dockerfile : c'est elle qui porte la majorite des CVE
+  # relevees par Trivy image.
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependances", "docker", "securite"]
+    commit-message:
+      prefix: "docker"
+
+  # Les actions GitHub sont du code tiers execute avec acces au depot :
+  # elles font partie de la chaine d'approvisionnement logicielle.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["ci", "securite"]
+    commit-message:
+      prefix: "ci"

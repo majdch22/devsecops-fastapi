@@ -1,0 +1,91 @@
+# =============================================================================
+#  Regles Semgrep ecrites pour ce projet
+# -----------------------------------------------------------------------------
+#  Les packs du Semgrep Registry (p/python, p/security-audit, p/secrets)
+#  couvrent les motifs d'attaque generiques. Ils ne peuvent pas connaitre les
+#  regles propres a une equipe ou a une application. Ces deux regles comblent
+#  ce manque pour l'API du projet.
+#
+#  Test : semgrep scan --config=.semgrep/rules .
+# =============================================================================
+
+rules:
+
+  # ---------------------------------------------------------------------------
+  #  Regle 1 - Operation destructrice sans authentification
+  # ---------------------------------------------------------------------------
+  #  DELETE /remove/{id} supprime une ressource sans qu'aucune identite ne soit
+  #  exigee. Aucune regle communautaire ne detecte cela : "cette route doit etre
+  #  authentifiee" est une decision d'architecture, pas un motif universel.
+  #  La regle exige, sur toute route DELETE ou PUT, soit un parametre
+  #  `Depends(...)`, soit une `dependencies=[...]` sur le decorateur.
+  # ---------------------------------------------------------------------------
+  - id: fastapi-route-destructrice-sans-authentification
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Cette route modifie ou supprime une ressource sans exiger
+      d'authentification. Toute route DELETE ou PUT doit declarer une
+      dependance de securite, soit en parametre (`user = Depends(verifier)`),
+      soit sur le decorateur (`dependencies=[Depends(verifier)]`).
+      Sans cela, n'importe quel client anonyme peut detruire des donnees.
+    metadata:
+      category: security
+      cwe: "CWE-306: Missing Authentication for Critical Function"
+      owasp: "A01:2021 - Broken Access Control"
+      confidence: HIGH
+      impact: HIGH
+      references:
+        - https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @$APP.delete(...)
+              def $FUNC(...):
+                  ...
+          - pattern: |
+              @$APP.put(...)
+              def $FUNC(...):
+                  ...
+      # Exception 1 : une dependance est passee en parametre de la fonction.
+      - pattern-not: |
+          @$APP.$METHODE(...)
+          def $FUNC(..., $PARAM = Depends(...), ...):
+              ...
+      # Exception 2 : une dependance est declaree sur le decorateur.
+      - pattern-not: |
+          @$APP.$METHODE(..., dependencies=[...], ...)
+          def $FUNC(...):
+              ...
+
+  # ---------------------------------------------------------------------------
+  #  Regle 2 - Divulgation d'informations internes sur le serveur
+  # ---------------------------------------------------------------------------
+  #  GET /greeting renvoie le hostname et l'adresse IP interne de la machine.
+  #  Ce n'est pas une faille exploitable en soi, mais c'est de la
+  #  reconnaissance offerte : un attaquant apprend gratuitement la topologie
+  #  interne et le nom des machines.
+  # ---------------------------------------------------------------------------
+  - id: fastapi-divulgation-infos-serveur
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Cette route expose une information d'infrastructure (hostname ou adresse
+      IP du serveur) dans sa reponse HTTP. Ces donnees facilitent la
+      reconnaissance d'un attaquant et ne doivent pas etre renvoyees a un
+      client non authentifie. A retirer de la reponse ou a reserver a un
+      endpoint d'administration protege.
+    metadata:
+      category: security
+      cwe: "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"
+      owasp: "A01:2021 - Broken Access Control"
+      confidence: HIGH
+      impact: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: socket.gethostname()
+          - pattern: socket.gethostbyname(...)
+      - pattern-inside: |
+          @$APP.$METHODE(...)
+          def $FUNC(...):
+              ...

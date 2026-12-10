@@ -1,4 +1,31 @@
-name: CI
+# =============================================================================
+#  Pipeline CI/CD DevSecOps
+# -----------------------------------------------------------------------------
+#  Le pipeline du TP3 (qualite + tests + couverture) est conserve a l'identique
+#  et complete par des stages de securite. La securite n'est pas un workflow
+#  separe : c'est une etape de la meme chaine, ce qui est tout l'interet du
+#  DevSecOps. Un workflow unique est d'ailleurs techniquement necessaire, car
+#  les jobs de scan d'image et de DAST dependent de l'image produite par le job
+#  de build (`needs:` ne traverse pas les fichiers de workflow).
+#
+#  Stages :
+#    1. code_quality  pylint, semgrep, gitleaks, trivy-fs, bandit, pip-audit,
+#                     hadolint                                     (parallele)
+#    2. test          run-test, calculate-coverage          (needs: pylint)
+#    3. build         image Docker                     (needs: stage 1 et 2)
+#    4. container     trivy-image, sbom                     (needs: build)
+#    5. dast          owasp-zap                              (needs: build)
+#    6. gate          security-gate : applique la politique de blocage
+#
+#  Principe de conception important : aucun job de scan ne fait echouer le
+#  pipeline directement. Chaque scan va jusqu'au bout, publie son rapport
+#  (`if: always()`), et expose son resultat. C'est le job final `security-gate`
+#  qui applique la politique. Sans cela, le premier scanner en echec empecherait
+#  les suivants de tourner et on perdrait leurs rapports -- or le rapport est
+#  justement ce qu'on veut lire.
+# =============================================================================
+
+name: CI/CD DevSecOps
 
 on:
   push:
@@ -7,63 +34,245 @@ on:
 permissions:
   contents: read
   checks: write
+  security-events: write   # requis pour publier les SARIF dans l'onglet Security
+
+env:
+  IMAGE_NAME: devsecops-fastapi
 
 jobs:
-  # --- stage "code_quality" ------------------------------------------------
-  # Passe en premier : inutile de lancer les tests si la qualite du code
-  # ne tient pas. Les jobs du stage "test" dependent de celui-ci (needs).
+
+  # ===========================================================================
+  #  STAGE 1 - code_quality : controles statiques, rapides, sur le code source
+  # ===========================================================================
+
   pylint:
+    name: "1. Qualite - pylint"
     runs-on: ubuntu-latest
     container: python:3.12-slim
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v5
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
+        run: pip install -r requirements-dev.txt
       - name: Analyse de la qualite du code (score /10)
         run: pylint main.py test_main.py
 
-  # --- stage "test" --------------------------------------------------------
+  semgrep:
+    name: "1. SAST - Semgrep"
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scan Semgrep (packs python + security-audit + secrets)
+        id: scan
+        continue-on-error: true
+        run: |
+          semgrep scan \
+            --config=p/python \
+            --config=p/security-audit \
+            --config=p/secrets \
+            --config=.semgrep/rules \
+            --metrics=off \
+            --error \
+            --sarif --output=semgrep.sarif \
+            .
+
+      - name: Rapport lisible dans le resume du pipeline
+        if: always()
+        run: |
+          semgrep scan --config=p/python --config=p/security-audit \
+            --config=p/secrets --config=.semgrep/rules --metrics=off \
+            --text --output=semgrep.txt . || true
+          {
+            echo "## Semgrep (SAST)"
+            echo '```'
+            tail -n 60 semgrep.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SARIF vers l'onglet Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: Archive du rapport
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: semgrep-report
+          path: |
+            semgrep.sarif
+            semgrep.txt
+
+  trivy-fs:
+    name: "1. SCA + secrets - Trivy (filesystem)"
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scan du systeme de fichiers (dependances, secrets, config)
+        id: scan
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Rapport SARIF (toujours produit, meme si le scan a trouve)
+        if: always()
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: sarif
+          output: trivy-fs.sarif
+
+      - name: Upload SARIF vers l'onglet Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Archive du rapport
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: trivy-fs-report
+          path: trivy-fs.sarif
+
+  gitleaks:
+    name: "1. Secrets - Gitleaks (historique complet)"
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # indispensable : Gitleaks scanne TOUT l'historique
+
+      - name: Scan des secrets dans l'historique Git
+        id: scan
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  bandit:
+    name: "1. SAST Python - Bandit"
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install bandit[sarif]
+
+      - name: Scan Bandit
+        id: scan
+        continue-on-error: true
+        run: bandit -r main.py -f screen
+
+      - name: Rapport SARIF
+        if: always()
+        run: bandit -r main.py -f sarif -o bandit.sarif || true
+
+      - name: Upload SARIF vers l'onglet Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: bandit.sarif
+          category: bandit
+
+  pip-audit:
+    name: "1. SCA - pip-audit (base PyPA)"
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Audit des dependances Python
+        id: scan
+        continue-on-error: true
+        uses: pypa/gh-action-pip-audit@v1.1.0
+        with:
+          inputs: requirements.txt
+
+  hadolint:
+    name: "1. IaC - Hadolint (Dockerfile)"
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lint du Dockerfile
+        id: scan
+        continue-on-error: true
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
+          format: sarif
+          output-file: hadolint.sarif
+          no-fail: false
+
+      - name: Upload SARIF vers l'onglet Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: hadolint.sarif
+          category: hadolint
+
+  # ===========================================================================
+  #  STAGE 2 - test : pipeline TP3 conserve a l'identique
+  # ===========================================================================
+
   run-test:
+    name: "2. Tests unitaires"
     needs: pylint
     runs-on: ubuntu-latest
     container: python:3.12-slim
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v5
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
+        run: pip install -r requirements-dev.txt
       - name: Run unit tests
         run: pytest -v --junitxml=report.xml
-
       - name: Upload JUnit report as artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: junit-report
           path: report.xml
-
       - name: Publish test results
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: report.xml
 
   calculate-coverage:
+    name: "2. Couverture de code (>= 90%)"
     needs: pylint
     runs-on: ubuntu-latest
     container: python:3.12-slim
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v5
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
+        run: pip install -r requirements-dev.txt
       - name: Calcul du code coverage
         shell: bash
         run: |
@@ -75,22 +284,245 @@ jobs:
                     --cov-report=xml:coverage.xml \
                     --cov-report=html \
                     --cov-fail-under=90 | tee coverage-term.txt
-
       - name: Affiche le coverage dans le resume du pipeline
         if: always()
         shell: bash
         run: |
-          # Reutilise la sortie de l'etape precedente : pas de second run.
           echo "## Code coverage" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           tail -n 15 coverage-term.txt >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-
       - name: Upload coverage reports as artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage-report
           path: |
             coverage.xml
             htmlcov/
+
+  # ===========================================================================
+  #  STAGE 3 - build : construction de l'image, partagee aux stages suivants
+  # ===========================================================================
+
+  build:
+    name: "3. Build de l'image Docker"
+    needs: [run-test, calculate-coverage]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build de l'image
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+
+      - name: Export de l'image pour les jobs suivants
+        run: docker save ${{ env.IMAGE_NAME }}:${{ github.sha }} | gzip > image.tar.gz
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: docker-image
+          path: image.tar.gz
+          retention-days: 1
+
+  # ===========================================================================
+  #  STAGE 4 - container : CVE de l'image + SBOM
+  # ===========================================================================
+
+  trivy-image:
+    name: "4. Scan de l'image - Trivy"
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: docker-image
+      - name: Chargement de l'image
+        run: docker load < image.tar.gz
+
+      - name: Scan des CVE de l'image
+        id: scan
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+      - name: Rapport SARIF
+        if: always()
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: sarif
+          output: trivy-image.sarif
+
+      - name: Upload SARIF vers l'onglet Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      - name: Archive du rapport
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: trivy-image-report
+          path: trivy-image.sarif
+
+  sbom:
+    name: "4. SBOM (CycloneDX)"
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: docker-image
+      - run: docker load < image.tar.gz
+
+      - name: Generation du SBOM
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: cyclonedx
+          output: sbom.cdx.json
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+  # ===========================================================================
+  #  STAGE 5 - dast : OWASP ZAP contre l'application reellement demarree
+  # ===========================================================================
+
+  zap:
+    name: "5. DAST - OWASP ZAP (API scan)"
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.scan.outcome }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: docker-image
+      - run: docker load < image.tar.gz
+
+      - name: Demarrage de l'application
+        run: |
+          docker run -d --name app -p 8000:8000 ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          # Attente active : on ne lance pas ZAP sur une app pas encore prete.
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/ > /dev/null; then
+              echo "Application prete apres ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "L'application n'a pas demarre"; docker logs app; exit 1
+
+      - name: Preparation du repertoire de rapport
+        # Le conteneur ZAP tourne sous l'utilisateur `zap` (uid 1000) alors que
+        # le runner est uid 1001 : sans ce chmod, ZAP ne peut pas ecrire.
+        run: mkdir -p zap-out && chmod 777 zap-out
+
+      - name: Scan ZAP a partir de la specification OpenAPI
+        id: scan
+        continue-on-error: true
+        run: |
+          docker run --rm --network host \
+            -v "$(pwd)/zap-out:/zap/wrk:rw" \
+            -t ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py \
+              -t http://localhost:8000/openapi.json \
+              -f openapi \
+              -r zap-report.html \
+              -J zap-report.json \
+              -w zap-report.md
+
+      - name: Resume ZAP dans le pipeline
+        if: always()
+        run: |
+          {
+            echo "## OWASP ZAP (DAST)"
+            if [ -f zap-out/zap-report.md ]; then
+              cat zap-out/zap-report.md
+            else
+              echo "Rapport ZAP indisponible."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive du rapport ZAP
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: zap-report
+          path: zap-out/
+
+      - name: Logs de l'application et arret
+        if: always()
+        run: docker logs app || true; docker rm -f app || true
+
+  # ===========================================================================
+  #  STAGE 6 - gate : application de la politique de securite
+  # ===========================================================================
+
+  security-gate:
+    name: "6. Barriere de securite"
+    needs: [semgrep, trivy-fs, gitleaks, bandit, pip-audit, hadolint, trivy-image, zap]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluation de la politique de blocage
+        shell: bash
+        run: |
+          # Politique documentee dans docs/05-pipeline.md.
+          # Bloquants  : secrets, SAST, CVE des dependances et de l'image, DAST.
+          # Consultatifs : lint Dockerfile (qualite, pas exploitabilite directe).
+          declare -A BLOQUANT=(
+            ["Semgrep (SAST)"]="${{ needs.semgrep.outputs.status }}"
+            ["Gitleaks (secrets)"]="${{ needs.gitleaks.outputs.status }}"
+            ["Trivy filesystem (SCA)"]="${{ needs.trivy-fs.outputs.status }}"
+            ["Trivy image (conteneur)"]="${{ needs.trivy-image.outputs.status }}"
+            ["pip-audit (SCA)"]="${{ needs.pip-audit.outputs.status }}"
+            ["Bandit (SAST)"]="${{ needs.bandit.outputs.status }}"
+            ["OWASP ZAP (DAST)"]="${{ needs.zap.outputs.status }}"
+          )
+          declare -A CONSULTATIF=(
+            ["Hadolint (Dockerfile)"]="${{ needs.hadolint.outputs.status }}"
+          )
+
+          echo "## Barriere de securite" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Controle | Resultat | Effet |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          echec=0
+          for nom in "${!BLOQUANT[@]}"; do
+            if [ "${BLOQUANT[$nom]}" = "success" ]; then
+              echo "| $nom | PASS | - |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $nom | **ECHEC** | bloque la fusion |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::$nom a releve des problemes bloquants"
+              echec=1
+            fi
+          done
+          for nom in "${!CONSULTATIF[@]}"; do
+            if [ "${CONSULTATIF[$nom]}" = "success" ]; then
+              echo "| $nom | PASS | - |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $nom | AVERTISSEMENT | consultatif |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning::$nom a releve des problemes (non bloquant)"
+            fi
+          done
+
+          if [ "$echec" -ne 0 ]; then
+            echo ""
+            echo "Barriere de securite : ECHEC. Voir les rapports en artefacts"
+            echo "et l'onglet Security du depot."
+            exit 1
+          fi
+          echo "Barriere de securite : tous les controles bloquants sont passes."
