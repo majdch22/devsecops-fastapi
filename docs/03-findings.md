@@ -24,8 +24,8 @@
 | [VULN-08](#vuln-08) | `COPY . .` sans `.dockerignore` — `.git` dans l'image | Moyenne | Constat + Trivy secret | Ouvert |
 | [VULN-09](#vuln-09) | Absence de `HEALTHCHECK` | Faible | Trivy config | Ouvert |
 | [VULN-10](#vuln-10) | En-tetes de securite HTTP absents | Moyenne | OWASP ZAP | Ouvert |
-| [VULN-11](#vuln-11) | Fichier de verrouillage obsolete et orphelin : 1 CVE critique | **Critique** | Trivy fs (pipeline) | Ouvert |
-| [VULN-12](#vuln-12) | Image de base en retard sur les correctifs Debian : 9 CVE HIGH | **Elevee** | Trivy image (pipeline) | Ouvert |
+| [VULN-11](#vuln-11) | Fichier de verrouillage obsolete et orphelin : 1 CVE critique | **Critique** | Trivy fs | Ouvert |
+| [VULN-12](#vuln-12) | Image de base en retard sur les correctifs Debian : 9 CVE HIGH | **Elevee** | Trivy image | Ouvert |
 
 ---
 
@@ -40,8 +40,8 @@ controle a repondu :
 | Controle | Verdict | Lecture |
 |---|---|---|
 | Semgrep | **ECHEC** | A trouve les 3 findings attendus |
-| Trivy filesystem | **ECHEC** | A trouve les erreurs de configuration |
-| Trivy image | **ECHEC** | A trouve les CVE de `python:3.12` |
+| Trivy filesystem | ECHEC | **Mais pas pour la bonne raison — voir 3.3** |
+| Trivy image | ECHEC | **Mais pas pour la bonne raison — voir 3.3** |
 | pylint | PASS | 10/10 — il mesure la qualite, pas la securite |
 | **Bandit** | **PASS** | N'a rien trouve de ce que Semgrep a trouve |
 | **pip-audit** | **PASS** | Voir VULN-04 |
@@ -50,7 +50,8 @@ controle a repondu :
 | **Barriere de securite** | **ECHEC** | Le pipeline est rouge : la chaine joue son role |
 
 Quatre controles sur huit sont passes au vert sur du code deliberement
-vulnerable. Chacun pour une raison differente, et chacune instructive :
+vulnerable (et deux autres, les jobs Trivy, affichaient un rouge trompeur :
+voir la section 3.3). Chacun pour une raison differente, et chacune instructive :
 
 **Hadolint — le seuil par defaut de l'action.** La CLI `hadolint` sort en code 1
 des le premier avertissement ; l'action GitHub, elle, ne fait pas echouer le job
@@ -92,6 +93,59 @@ Et c'est la justification retrospective du choix d'architecture du pipeline :
 la barriere `security_gate` lit le verdict de chaque controle **separement**.
 Si l'on s'etait contente de regarder si « le pipeline est vert », les quatre
 controles muets seraient passes inapercus.
+
+---
+
+## 3.3 Et le pipeline a trouve une faille... dans le pipeline
+
+Le pipeline referencait `aquasecurity/trivy-action@0.36.0`. Ce tag **n'existe
+pas** : le vrai est `v0.36.0`, avec un `v`.
+
+Consequence : les **trois jobs Trivy** (filesystem, image, SBOM) echouaient a
+l'etape « Set up job », c'est-a-dire **avant d'executer le moindre scan**. A
+chaque execution, depuis le debut, y compris sur la branche de base.
+
+### Pourquoi l'erreur a failli passer inapercue
+
+Parce qu'un job qui n'arrive pas a demarrer s'affiche **en rouge**, exactement
+comme un job qui a trouve des vulnerabilites.
+
+Sur la branche de base, le tableau de bord montrait « Trivy filesystem :
+echec » et « Trivy image : echec ». C'est precisement ce qu'on *attendait* d'un
+code vulnerable. L'interpretation naturelle — « bien, Trivy fait son travail »
+— etait fausse : Trivy n'avait jamais tourne.
+
+C'est le symetrique exact du probleme de la section 3.2 :
+
+| | Apparence | Realite |
+|---|---|---|
+| Section 3.2 | Vert | Le controle n'a rien verifie |
+| Section 3.3 | Rouge | Le controle n'a jamais demarre |
+
+**Dans les deux cas, la couleur du job ne dit rien de ce que le controle a
+reellement fait.** Il faut lire *pourquoi* un job est rouge, pas seulement
+constater qu'il l'est.
+
+### Ce qui a quand meme fonctionne : l'echec en mode ferme
+
+Un point rassurant dans cette histoire : la barriere `security_gate` a
+correctement echoue. Elle lit `needs.trivy_fs.outputs.status`, qui vaut une
+chaine vide quand le job n'a jamais atteint l'etape de scan — et tout ce qui
+n'est pas exactement `success` est traite comme un echec.
+
+C'est le principe de l'**echec en mode ferme** applique a la chaine elle-meme :
+**un controle qui n'a pas pu s'executer ne doit jamais compter comme un
+controle reussi.** Si la barriere avait teste « est-ce que le job a signale un
+probleme ? » au lieu de « est-ce que le job a confirme son succes ? », trois
+controles absents seraient passes pour trois controles satisfaits.
+
+### Correction
+
+Le tag est corrige, et [`scripts/verifier-actions.sh`](../scripts/verifier-actions.sh)
+verifie desormais que **chaque** action referencee existe reellement, avant de
+pousser. Les findings Trivy documentes dans ce registre ont tous ete obtenus en
+executant Trivy en conteneur, avec les memes options que le pipeline ; les
+sorties brutes sont archivees dans [`security/`](security/).
 
 ---
 
@@ -477,15 +531,14 @@ complementarite SAST / DAST defendue dans [`02-outils.md`](02-outils.md).
 |---|---|
 | **Severite** | **Critique** |
 | **Emplacement** | `uv.lock`, herite du TP2 |
-| **Detecte par** | Trivy filesystem, **dans le pipeline** |
+| **Detecte par** | Trivy filesystem, execute en conteneur avec les options du pipeline |
 | **CWE** | CWE-1104 — Use of Unmaintained Third Party Components |
 
 ### Comment il a ete trouve
 
-Celui-ci n'etait pas prevu. Il est apparu lorsque le pipeline a tourne sur la
-branche **deja corrigee** : tous les controles etaient verts sauf Trivy
-filesystem, qui signalait deux CVE dans un fichier auquel personne n'avait
-pense.
+Celui-ci n'etait pas prevu. En reprenant en local le scan Trivy du pipeline sur
+la branche **deja corrigee**, deux CVE sont apparues dans un fichier auquel
+personne n'avait pense.
 
 ```
 uv.lock (uv)
@@ -544,7 +597,7 @@ regarder.
 |---|---|
 | **Severite** | Elevee |
 | **Emplacement** | `Dockerfile` — `FROM python:3.12-slim` |
-| **Detecte par** | Trivy image, **dans le pipeline, sur l'image deja durcie** |
+| **Detecte par** | Trivy image, execute en conteneur sur l'image **deja durcie** |
 | **Preuve** | [`security/after/trivy-image-progression.txt`](security/after/trivy-image-progression.txt) |
 
 ### Le finding que le durcissement n'avait pas resolu
