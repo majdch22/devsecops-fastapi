@@ -64,6 +64,10 @@ name: CI/CD DevSecOps
 on:
   push:
   pull_request:
+  # Permet de relancer la chaine a la demande depuis l'onglet Actions
+  # ("Run workflow"), sans avoir a pousser un commit. Pratique pour une
+  # demonstration : on rejoue la detection sur la branche que l'on veut.
+  workflow_dispatch:
 
 permissions:
   contents: read

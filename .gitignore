@@ -21,3 +21,4 @@ image.tar.gz
 
 # Les captures d'ecran du rapport sont versionnees : voir docs/screenshots/.
 # L'ancienne regle « screenshots/ » du TP3 les excluait, elle est levee ici.
+rapport-devsecops.html
