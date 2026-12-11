@@ -52,13 +52,19 @@ COPY --from=builder /install /usr/local
 # barriere.
 COPY --chown=appuser:appgroup main.py .
 
-USER appuser
+# UID numerique plutot que le nom `appuser` (regle Hadolint DL3066) : un nom
+# n'est resolvable qu'a l'interieur de l'image. L'hote, lui, ne voit que des
+# UID -- et Kubernetes exige un UID numerique pour appliquer `runAsNonRoot`.
+USER 1001:1001
 
 EXPOSE 8000
 
 # VULN-09 - Sans HEALTHCHECK, l'orchestrateur juge le conteneur sain tant que
 # le processus vit : une application figee continue de recevoir du trafic.
+# Notation JSON (regle Hadolint DL3025) : la forme shell passerait la commande
+# a /bin/sh, ce qui ajoute un processus intermediaire et rend la gestion des
+# signaux approximative.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2).status == 200 else 1)"
+    CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2).status == 200 else 1)"]
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

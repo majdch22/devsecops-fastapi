@@ -21,32 +21,47 @@ impose un workflow unique.
             push / pull_request
                     |
   ===== STAGE 1 : code_quality (7 jobs en parallele, ~1 min) ==============
-   pylint      qualite du code            (TP3, conserve)
-   semgrep     SAST                       -> SARIF -> onglet Security
-   bandit      SAST specifique Python     -> SARIF
-   gitleaks    secrets, historique complet
-   trivy-fs    SCA + secrets + misconfig  -> SARIF
-   pip-audit   SCA, base PyPA
-   hadolint    lint Dockerfile            -> SARIF
+   pylint       qualite du code            (TP3, conserve)
+   semgrep      SAST                       -> SARIF -> onglet Security
+   bandit       SAST specifique Python     -> SARIF
+   gitleaks     secrets, historique complet
+   trivy_fs     SCA + secrets + misconfig  -> SARIF
+   pip_audit    SCA, base PyPA
+   hadolint     lint Dockerfile            -> SARIF
                     |
   ===== STAGE 2 : test (needs: pylint) ===================================
-   run-test             pytest + rapport JUnit
-   calculate-coverage   couverture, seuil 90 %
+   run_test     pytest + rapport JUnit
+   coverage     couverture, seuil 90 %
                     |
   ===== STAGE 3 : build (needs: stage 2) =================================
-   build       image Docker -> exportee en artefact pour les stages suivants
+   build        image Docker -> artefact partage aux stages suivants
                     |
           +---------+---------+
           |                   |
   === STAGE 4 : container ==  === STAGE 5 : dast ==========================
-   trivy-image  CVE image      zap   OWASP ZAP API scan contre l'app lancee
+   trivy_image  CVE image      zap   OWASP ZAP API scan contre l'app lancee
    sbom         CycloneDX
           |                   |
           +---------+---------+
                     |
   ===== STAGE 6 : gate ===================================================
-   security-gate   applique la politique -> rend le pipeline vert ou rouge
+   security_gate   applique la politique -> rend le pipeline vert ou rouge
 ```
+
+### Deux details d'implementation qui ont leur importance
+
+**Les identifiants de job utilisent des underscores** (`trivy_fs` et non
+`trivy-fs`). Dans une expression GitHub Actions, `needs.trivy-fs.outputs.status`
+contient un tiret au milieu d'un chemin de contexte, ce que l'analyseur
+d'expressions peut interpreter comme une soustraction. L'underscore supprime
+toute ambiguite.
+
+**Semgrep tourne via `pip`, pas via `container: semgrep/semgrep`.** Dans un job
+`container:`, les actions JavaScript (`checkout`, `upload-sarif`) s'executent
+avec le Node.js du runner monte dans l'image, ce qui suppose une image
+compatible glibc. Passer par `pip install semgrep` sur `ubuntu-latest` supprime
+cette dependance et, accessoirement, reproduit exactement la commande qu'on
+lance en local.
 
 ## 5.3 Le choix de conception central : scanner d'abord, bloquer ensuite
 
@@ -57,7 +72,7 @@ Aucun job de scan ne fait echouer le pipeline directement. Chaque scanner :
 3. expose son verdict reel via `outputs.status` (`steps.<id>.outcome`, qui
    conserve le resultat **avant** `continue-on-error`).
 
-C'est le job final `security-gate` qui lit ces verdicts et applique la
+C'est le job final `security_gate` qui lit ces verdicts et applique la
 politique.
 
 **Pourquoi ce detour.** Si Semgrep faisait echouer le pipeline immediatement,
@@ -102,7 +117,7 @@ le cout de correction est encore faible mais ou la dette va devenir permanente.
 
 ## 5.5 L'etape sans laquelle tout le reste est consultatif
 
-La **protection de branche** sur `main` : exiger que `security-gate` soit un
+La **protection de branche** sur `main` : exiger que `security_gate` soit un
 *required status check*. Sans elle, un pipeline rouge n'empeche rien du tout —
 le bouton *Merge* reste cliquable.
 
@@ -125,3 +140,23 @@ directement sur les lignes de code concernees, et avec un suivi d'etat
 > **publics**. Sur un depot prive elle requiert GitHub Advanced Security. C'est
 > l'une des raisons pour lesquelles ce depot est public — les rapports restent
 > par ailleurs disponibles en artefacts de build dans tous les cas.
+
+
+## 5.7 Autres garde-fous du pipeline
+
+**`concurrency` avec `cancel-in-progress`.** Une nouvelle execution sur la meme
+branche annule la precedente. Scanner un commit deja remplace consomme des
+minutes de CI pour un resultat qui n'interesse plus personne, et brouille la
+lecture des resultats.
+
+**L'image est construite une seule fois.** Le job `build` produit l'image et la
+partage aux stages 4 et 5 via un artefact. Reconstruire l'image dans chaque job
+serait non seulement plus lent, mais surtout **faux** : Trivy et ZAP
+analyseraient alors deux binaires potentiellement differents, et leurs
+resultats ne seraient plus comparables.
+
+**L'attente active avant le scan DAST.** Le job `zap` interroge `/` en boucle
+jusqu'a ce que l'application reponde, avant de lancer ZAP. Sans cette attente,
+ZAP scannerait une application pas encore demarree et rendrait un rapport
+vide — c'est-a-dire **faussement rassurant**. Un scan de securite qui echoue
+silencieusement est pire qu'un scan absent : il donne une confiance injustifiee.

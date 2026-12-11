@@ -242,5 +242,36 @@ deux cotes.
 | Tests unitaires | 14 | **21** (+7 de securite) |
 | Couverture de `main.py` | >= 90 % | **100 %** |
 | Score pylint | 10.00/10 | **10.00/10** (sans directive `disable`) |
-| Findings Semgrep | 3 (dont 2 regles maison) | voir `security/after/` |
-| Taille de l'image | 1.74 Go | voir `security/after/` |
+| Findings Semgrep | **3** (dont 2 par regles maison) | **0** |
+| Misconfigurations Trivy (`Dockerfile`) | **2** dont 1 HIGH (`DS-0002`) | **0** |
+| Avertissements Hadolint | 1 (`DL3042`) | **0** |
+
+Sorties brutes : [`security/baseline/`](security/baseline/) et
+[`security/after/`](security/after/).
+
+### Detail des mesures avant / apres
+
+| Controle | Avant | Apres | Preuve |
+|---|---|---|---|
+| Semgrep (packs publics + regles maison) | 3 findings bloquants | **0 finding** | `semgrep-baseline.txt` -> `semgrep-after.txt` |
+| Trivy config sur le `Dockerfile` | `DS-0002` HIGH + `DS-0026` LOW | **0** | `trivy-config-baseline.txt` -> `trivy-config-after.txt` |
+| Hadolint | `DL3042` | **0** | `hadolint-baseline.txt` -> `hadolint-after.txt` |
+| Tests unitaires | 14 | **21** | rapport JUnit du pipeline |
+| Couverture | >= 90 % | **100 %** | rapport de couverture |
+
+Les CVE de l'image (Trivy image) et les alertes ZAP sont mesurees par le
+pipeline, qui dispose du reseau et de la memoire necessaires : les rapports
+correspondants sont publies en artefacts a chaque execution.
+
+### Deux corrections nees des outils eux-memes
+
+Le durcissement initial laissait deux avertissements Hadolint, qui ont ete
+corriges a leur tour :
+
+| Regle | Probleme | Correction |
+|---|---|---|
+| `DL3066` | `USER appuser` : un nom n'est resolvable qu'a l'interieur de l'image ; l'hote ne voit que des UID, et Kubernetes exige un UID numerique pour appliquer `runAsNonRoot` | `USER 1001:1001` |
+| `DL3025` | `HEALTHCHECK` en forme shell : la commande passe par `/bin/sh`, ce qui ajoute un processus intermediaire et rend la gestion des signaux approximative | Notation JSON |
+
+C'est la boucle DevSecOps en action : on corrige, on relance, l'outil trouve
+autre chose, on corrige encore — jusqu'au vert.

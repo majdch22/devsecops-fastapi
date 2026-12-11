@@ -207,7 +207,8 @@ qui echoue silencieusement.
 |---|---|
 | **Severite** | Elevee |
 | **Emplacement** | `Dockerfile` — aucune directive `USER` |
-| **Detecte par** | Trivy config (`DS002`) — **pas** Hadolint, voir ci-dessous |
+| **Detecte par** | Trivy config — **`DS-0002`, severite HIGH** — et **pas** Hadolint, voir ci-dessous |
+| **Preuve** | [`security/baseline/trivy-config-baseline.txt`](security/baseline/trivy-config-baseline.txt) |
 | **CWE** | CWE-250 — Execution with Unnecessary Privileges |
 
 En l'absence de directive `USER`, le processus `uvicorn` tourne en **`root`
@@ -223,7 +224,8 @@ de `Dockerfile`, aucun impact fonctionnel.
 ### Un resultat instructif : Hadolint ne detecte pas ce probleme
 
 Sur ce `Dockerfile`, Hadolint ne remonte **qu'un seul avertissement**, et ce
-n'est pas celui-la :
+n'est pas celui-la (preuve :
+[`security/baseline/hadolint-baseline.txt`](security/baseline/hadolint-baseline.txt)) :
 
 ```
 -:12 DL3042 warning: Avoid use of cache directory with pip.
@@ -240,6 +242,15 @@ garde contre la lecture naive d'un rapport : « Hadolint : 1 avertissement
 mineur » pourrait laisser croire que le `Dockerfile` est sain. C'est Trivy
 config, avec un modele de regles different, qui remonte le probleme reel. Un
 seul outil par famille de controle ne suffit pas.
+
+Mesure cote a cote sur le meme fichier :
+
+| Outil | Resultat sur le `Dockerfile` v1 |
+|---|---|
+| Hadolint | 1 avertissement : `DL3042` (cache pip) |
+| Trivy config | 2 echecs : **`DS-0002` HIGH** (execution en root), `DS-0026` LOW (pas de HEALTHCHECK) |
+
+Le probleme le plus grave du fichier n'est visible que chez l'un des deux.
 
 ---
 
@@ -308,7 +319,8 @@ offertes a un attaquant.
 |---|---|
 | **Severite** | Faible |
 | **Emplacement** | `Dockerfile` |
-| **Detecte par** | Trivy config (`DS026`) |
+| **Detecte par** | Trivy config — `DS-0026`, severite LOW |
+| **Preuve** | [`security/baseline/trivy-config-baseline.txt`](security/baseline/trivy-config-baseline.txt) |
 
 Sans `HEALTHCHECK`, l'orchestrateur considere le conteneur comme sain tant que
 le processus principal vit. Une application figee ou ne repondant plus

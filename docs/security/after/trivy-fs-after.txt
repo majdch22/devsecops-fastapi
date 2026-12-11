@@ -1,0 +1,464 @@
+2026-12-11T05:29:16Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-11T05:29:16Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-11T05:29:16Z	INFO	[checks-client] Need to update the checks bundle
+2026-12-11T05:29:16Z	INFO	[checks-client] Downloading the checks bundle...
+2026-12-11T05:29:19Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln,misconfig' to disable secret scanning
+2026-12-11T05:29:19Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-11T05:29:23Z	WARN	[pip] Unable to find python `site-packages` directory. License detection is skipped.	err="unable to find path to Python executable"
+2026-12-11T05:29:23Z	INFO	Number of language-specific files	num=2
+2026-12-11T05:29:23Z	INFO	[pip] Detecting vulnerabilities...
+unexpected fault address 0x7fa003800000
+fatal error: fault
+[signal SIGBUS: bus error code=0x2 addr=0x7fa003800000 pc=0x970a57]
+
+goroutine 1 gp=0x30d29e8241e0 m=12 mp=0x30d29f900008 [running]:
+runtime.throw({0x4dee7de?, 0x1aa869acf?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/panic.go:1245 +0x48 fp=0x30d2a3e83518 sp=0x30d2a3e834e8 pc=0x48d888
+runtime.sigpanic()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/signal_unix.go:928 +0x10a fp=0x30d2a3e83578 sp=0x30d2a3e83518 pc=0x48fa0a
+go.etcd.io/bbolt/internal/common.(*Page).FastCheck(0x7fa003800000, 0x0?)
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/internal/common/page.go:91 +0x17 fp=0x30d2a3e835d0 sp=0x30d2a3e83578 pc=0x970a57
+go.etcd.io/bbolt.(*Tx).page(0x0?, 0x0?)
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/tx.go:640 +0x7a fp=0x30d2a3e83608 sp=0x30d2a3e835d0 pc=0x98ad9a
+go.etcd.io/bbolt.(*Bucket).pageNode(0x5af5090?, 0x0?)
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/bucket.go:954 +0x85 fp=0x30d2a3e83650 sp=0x30d2a3e83608 pc=0x97ca45
+go.etcd.io/bbolt.(*Cursor).search(0x30d2a3e83a68, {0x30d2a3e83917, 0x5, 0x20}, 0x30d2a1df4de0?)
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/cursor.go:284 +0x45 fp=0x30d2a3e836f0 sp=0x30d2a3e83650 pc=0x97d905
+go.etcd.io/bbolt.(*Cursor).seek(0x30d2a3e83a68, {0x30d2a3e83917?, 0x470e7c?, 0x0?})
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/cursor.go:162 +0x2e fp=0x30d2a3e83728 sp=0x30d2a3e836f0 pc=0x97d30e
+go.etcd.io/bbolt.(*Cursor).Seek(0x30d2a3e83a68, {0x30d2a3e83917?, 0x4de818e?, 0x2?})
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/cursor.go:123 +0x33 fp=0x30d2a3e83780 sp=0x30d2a3e83728 pc=0x97d113
+github.com/aquasecurity/trivy-db/pkg/db.Config.forEach.func1(0x30d2a1b97340)
+	/home/runner/go/pkg/mod/github.com/aquasecurity/trivy-db@v0.0.0-20261106085459-47cac51ea952/pkg/db/db.go:229 +0x108 fp=0x30d2a3e83b68 sp=0x30d2a3e83780 pc=0x42bf608
+go.etcd.io/bbolt.(*DB).View(0x0?, 0x30d2a3e83e70)
+	/home/runner/go/pkg/mod/go.etcd.io/bbolt@v1.5.0/db.go:953 +0x6c fp=0x30d2a3e83bd0 sp=0x30d2a3e83b68 pc=0x98212c
+github.com/aquasecurity/trivy-db/pkg/db.Config.forEach({}, {0x30d2a2dc5d40, 0x2, 0x2})
+	/home/runner/go/pkg/mod/github.com/aquasecurity/trivy-db@v0.0.0-20261106085459-47cac51ea952/pkg/db/db.go:222 +0x1bb fp=0x30d2a3e83ec0 sp=0x30d2a3e83bd0 pc=0x42bc49b
+github.com/aquasecurity/trivy-db/pkg/db.Config.ForEachAdvisory(...)
+	/home/runner/go/pkg/mod/github.com/aquasecurity/trivy-db@v0.0.0-20261106085459-47cac51ea952/pkg/db/advisory.go:21
+github.com/aquasecurity/trivy-db/pkg/db.Config.GetAdvisories({}, {0x30d2a1df4de0, 0x5}, {0x30d2a0902510, 0x7})
+	/home/runner/go/pkg/mod/github.com/aquasecurity/trivy-db@v0.0.0-20261106085459-47cac51ea952/pkg/db/advisory.go:26 +0x2b4 fp=0x30d2a3e84400 sp=0x30d2a3e83ec0 pc=0x42b9394
+github.com/aquasecurity/trivy/pkg/detector/library.(*Driver).advisories(0x30d2a3e84c08, {0x30d2a0902510, 0x7}, {0x30d2a0902519?, 0x48db7f?})
+	/home/runner/work/trivy/trivy/pkg/detector/library/driver.go:165 +0x185 fp=0x30d2a3e844c0 sp=0x30d2a3e84400 pc=0x4681665
+github.com/aquasecurity/trivy/pkg/detector/library.(*Driver).DetectVulnerabilities(0x30d2a3e84c08, {0x0, 0x0}, {0x30d2a0902510, 0x7}, {0x30d2a0902519, 0x7})
+	/home/runner/work/trivy/trivy/pkg/detector/library/driver.go:118 +0x8d fp=0x30d2a3e848c8 sp=0x30d2a3e844c0 pc=0x4680f8d
+github.com/aquasecurity/trivy/pkg/detector/library.detect({0xa97c350, 0x30d2a180b530}, {{0x4de8bf8, 0x3}, {0xa927398, 0x5c0dbc0}, {}}, {0x30d29f581688?, 0x0?, 0x7f9f8d0dec88?})
+	/home/runner/work/trivy/trivy/pkg/detector/library/detect.go:36 +0x25d fp=0x30d2a3e84bf8 sp=0x30d2a3e848c8 pc=0x46803bd
+github.com/aquasecurity/trivy/pkg/detector/library.Detect({0xa97c350, 0x30d2a180b530}, {0x4de8bf8?, 0x1?}, {0x30d29f581688, 0x2, 0x2})
+	/home/runner/work/trivy/trivy/pkg/detector/library/detect.go:20 +0xf9 fp=0x30d2a3e84cd8 sp=0x30d2a3e84bf8 pc=0x4680039
+github.com/aquasecurity/trivy/pkg/scan/langpkg.(*scanner).scanVulnerabilities(0x7fa00d3c0288?, {0xa97c350, 0x30d2a180b530}, {{0x4de8bf8, 0x3}, {0x30d2a0902500, 0x10}, {0x30d29f581688, 0x2, 0x2}}, ...)
+	/home/runner/work/trivy/trivy/pkg/scan/langpkg/scan.go:95 +0x22a fp=0x30d2a3e84d88 sp=0x30d2a3e84cd8 pc=0x4684daa
+github.com/aquasecurity/trivy/pkg/scan/langpkg.(*scanner).Scan(_, {_, _}, {{0x7ffd3a151f7e, 0x1}, {{0x0, 0x0}, {0x0, 0x0}, 0x0, ...}, ...}, ...)
+	/home/runner/work/trivy/trivy/pkg/scan/langpkg/scan.go:68 +0x485 fp=0x30d2a3e85028 sp=0x30d2a3e84d88 pc=0x4684905
+github.com/aquasecurity/trivy/pkg/scan/local.Service.scanVulnerabilities({{_, _}, {_, _}, {_, _}, {{_, _}}}, {0xa97c3f8, 0x30d29ed28b60}, ...)
+	/home/runner/work/trivy/trivy/pkg/scan/local/service.go:214 +0x602 fp=0x30d2a3e85608 sp=0x30d2a3e85028 pc=0x4af2002
+github.com/aquasecurity/trivy/pkg/scan/local.Service.ScanTarget({{_, _}, {_, _}, {_, _}, {{_, _}}}, {0xa97c3f8, 0x30d29ed28b60}, ...)
+	/home/runner/work/trivy/trivy/pkg/scan/local/service.go:152 +0x356 fp=0x30d2a3e859d8 sp=0x30d2a3e85608 pc=0x4af0e96
+github.com/aquasecurity/trivy/pkg/scan/local.Service.Scan({{_, _}, {_, _}, {_, _}, {{_, _}}}, {0xa97c3f8, 0x30d29ed28b60}, ...)
+	/home/runner/work/trivy/trivy/pkg/scan/local/service.go:129 +0x1549 fp=0x30d2a3e868f8 sp=0x30d2a3e859d8 pc=0x4af05a9
+github.com/aquasecurity/trivy/pkg/scan/local.(*Service).Scan(_, {_, _}, {_, _}, {_, _}, {0x30d2a2baa6b0, 0x1, 0x1}, ...)
+	<autogenerated>:1 +0x1c5 fp=0x30d2a3e86bb8 sp=0x30d2a3e868f8 pc=0x4af7085
+github.com/aquasecurity/trivy/pkg/scan.Service.ScanArtifact({{_, _}, {_, _}}, {_, _}, {{0x30d29fbd54c0, 0x2, 0x2}, {0x30d29fa8bb80, ...}, ...})
+	/home/runner/work/trivy/trivy/pkg/scan/service.go:63 +0x364 fp=0x30d2a3e87ba0 sp=0x30d2a3e86bb8 pc=0x46a1f24
+github.com/aquasecurity/trivy/pkg/commands/artifact.(*runner).scan(_, {_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...}, ...)
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:710 +0x4de fp=0x30d2a3e896e8 sp=0x30d2a3e87ba0 pc=0x4afe93e
+github.com/aquasecurity/trivy/pkg/commands/artifact.(*runner).scanArtifact(_, {_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...}, ...)
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:302 +0xb7 fp=0x30d2a3e8a798 sp=0x30d2a3e896e8 pc=0x4af8d97
+github.com/aquasecurity/trivy/pkg/commands/artifact.(*runner).scanFS(_, {_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...})
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:247 +0xc6 fp=0x30d2a3e8b838 sp=0x30d2a3e8a798 pc=0x4af8546
+github.com/aquasecurity/trivy/pkg/commands/artifact.(*runner).ScanFilesystem(_, {_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...})
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:227 +0x205 fp=0x30d2a3e8c8e8 sp=0x30d2a3e8b838 pc=0x4af8125
+github.com/aquasecurity/trivy/pkg/commands/artifact.Runner.ScanFilesystem-fm({_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x45d964b800, ...}, ...})
+	<autogenerated>:1 +0xb4 fp=0x30d2a3e8d980 sp=0x30d2a3e8c8e8 pc=0x4b02eb4
+github.com/aquasecurity/trivy/pkg/commands/artifact.run({_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x45d964b800, ...}, ...}, ...)
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:450 +0x76e fp=0x30d2a3e8f330 sp=0x30d2a3e8d980 pc=0x4afabae
+github.com/aquasecurity/trivy/pkg/commands/artifact.Run({_, _}, {{{0x4e12a15, 0xa}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x45d964b800, ...}, ...}, ...)
+	/home/runner/work/trivy/trivy/pkg/commands/artifact/run.go:409 +0x1ff fp=0x30d2a3e90810 sp=0x30d2a3e8f330 pc=0x4af9d9f
+github.com/aquasecurity/trivy/pkg/commands.NewFilesystemCommand.func2(0x30d29f718608, {0x30d29f5637a0, 0x1, 0x6})
+	/home/runner/work/trivy/trivy/pkg/commands/app.go:399 +0x17f fp=0x30d2a3e91a38 sp=0x30d2a3e90810 pc=0x4b5a61f
+github.com/spf13/cobra.(*Command).execute(0x30d29f718608, {0x30d29f563740, 0x6, 0x6})
+	/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1015 +0xb3c fp=0x30d2a3e91be0 sp=0x30d2a3e91a38 pc=0x689fdc
+github.com/spf13/cobra.(*Command).ExecuteC(0x30d29e9b9808)
+	/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148 +0x450 fp=0x30d2a3e91cd0 sp=0x30d2a3e91be0 pc=0x68a890
+github.com/spf13/cobra.(*Command).Execute(...)
+	/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071
+github.com/spf13/cobra.(*Command).ExecuteContext(...)
+	/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1064
+github.com/aquasecurity/trivy/pkg/commands.Run({0xa97c708, 0x30d29f6eb1c0})
+	/home/runner/work/trivy/trivy/pkg/commands/run.go:23 +0x67 fp=0x30d2a3e91d38 sp=0x30d2a3e91cd0 pc=0x4b59a27
+main.run()
+	/home/runner/work/trivy/trivy/cmd/trivy/main.go:48 +0x17b fp=0x30d2a3e91de8 sp=0x30d2a3e91d38 pc=0x4d6b7db
+main.main()
+	/home/runner/work/trivy/trivy/cmd/trivy/main.go:19 +0x1f fp=0x30d2a3e91eb8 sp=0x30d2a3e91de8 pc=0x4d6b47f
+runtime.main()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:302 +0x427 fp=0x30d2a3e91fe0 sp=0x30d2a3e91eb8 pc=0x455d07
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d2a3e91fe8 sp=0x30d2a3e91fe0 pc=0x4949a1
+
+goroutine 2 gp=0x30d29e824780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91cfa8 sp=0x30d29e91cf88 pc=0x48d9aa
+runtime.goparkunlock(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:480
+runtime.forcegchelper()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:387 +0xb3 fp=0x30d29e91cfe0 sp=0x30d29e91cfa8 pc=0x455fd3
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91cfe8 sp=0x30d29e91cfe0 pc=0x4949a1
+created by runtime.init.7 in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:375 +0x1a
+
+goroutine 17 gp=0x30d29ea043c0 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e918788 sp=0x30d29e918768 pc=0x48d9aa
+runtime.goparkunlock(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:480
+runtime.bgsweep(0x30d29ea18000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgcsweep.go:324 +0x151 fp=0x30d29e9187c8 sp=0x30d29e918788 pc=0x43fb31
+runtime.gcenable.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:214 +0x17 fp=0x30d29e9187e0 sp=0x30d29e9187c8 pc=0x484097
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9187e8 sp=0x30d29e9187e0 pc=0x4949a1
+created by runtime.gcenable in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:214 +0x66
+
+goroutine 18 gp=0x30d29ea045a0 m=nil [GC scavenge wait]:
+runtime.gopark(0xfdab75?, 0x14f226b4?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e918f78 sp=0x30d29e918f58 pc=0x48d9aa
+runtime.goparkunlock(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:480
+runtime.(*scavengerState).park(0xad3e500)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgcscavenge.go:425 +0x49 fp=0x30d29e918fa8 sp=0x30d29e918f78 pc=0x43d629
+runtime.bgscavenge(0x30d29ea18000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgcscavenge.go:658 +0x59 fp=0x30d29e918fc8 sp=0x30d29e918fa8 pc=0x43db99
+runtime.gcenable.gowrap2()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:215 +0x17 fp=0x30d29e918fe0 sp=0x30d29e918fc8 pc=0x484057
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e918fe8 sp=0x30d29e918fe0 pc=0x4949a1
+created by runtime.gcenable in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:215 +0xa5
+
+goroutine 3 gp=0x30d29e824d20 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91d788 sp=0x30d29e91d768 pc=0x48d9aa
+runtime.goparkunlock(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:7146 +0xe7 fp=0x30d29e91d7e0 sp=0x30d29e91d788 pc=0x463427
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91d7e8 sp=0x30d29e91d7e0 pc=0x4949a1
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:7134 +0x37
+
+goroutine 33 gp=0x30d29e9843c0 m=nil [finalizer wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9ce620 sp=0x30d29e9ce600 pc=0x48d9aa
+runtime.runFinalizers()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mfinal.go:210 +0x107 fp=0x30d29e9ce7e0 sp=0x30d29e9ce620 pc=0x430b87
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9ce7e8 sp=0x30d29e9ce7e0 pc=0x4949a1
+created by runtime.createfing in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mfinal.go:172 +0x3d
+
+goroutine 19 gp=0x30d29ebdef00 m=nil [GC worker (idle)]:
+runtime.gopark(0xad6a6e0?, 0x1?, 0xaa?, 0x40?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91c740 sp=0x30d29e91c720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e91c7c8 sp=0x30d29e91c740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e91c7e0 sp=0x30d29e91c7c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91c7e8 sp=0x30d29e91c7e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 20 gp=0x30d29ebdf0e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b219231?, 0x3?, 0xb5?, 0x47?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e919740 sp=0x30d29e919720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9197c8 sp=0x30d29e919740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9197e0 sp=0x30d29e9197c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9197e8 sp=0x30d29e9197e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 4 gp=0x30d29eafaf00 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b1dc9d4?, 0x1?, 0x57?, 0x53?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91df40 sp=0x30d29e91df20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e91dfc8 sp=0x30d29e91df40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e91dfe0 sp=0x30d29e91dfc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91dfe8 sp=0x30d29e91dfe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 21 gp=0x30d29ebdf2c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b322a7a?, 0x3?, 0xe2?, 0x33?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e919f40 sp=0x30d29e919f20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e919fc8 sp=0x30d29e919f40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e919fe0 sp=0x30d29e919fc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e919fe8 sp=0x30d29e919fe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 5 gp=0x30d29eafb0e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b33bfbd?, 0x3?, 0xc1?, 0x49?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91e740 sp=0x30d29e91e720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e91e7c8 sp=0x30d29e91e740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e91e7e0 sp=0x30d29e91e7c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91e7e8 sp=0x30d29e91e7e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 34 gp=0x30d29e984f00 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b290856?, 0x1?, 0x82?, 0x60?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9cef40 sp=0x30d29e9cef20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9cefc8 sp=0x30d29e9cef40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9cefe0 sp=0x30d29e9cefc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9cefe8 sp=0x30d29e9cefe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 49 gp=0x30d29ed84000 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b33ea65?, 0x3?, 0xb1?, 0xf0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9ca740 sp=0x30d29e9ca720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9ca7c8 sp=0x30d29e9ca740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9ca7e0 sp=0x30d29e9ca7c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9ca7e8 sp=0x30d29e9ca7e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 6 gp=0x30d29eafb2c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b1dbbc7?, 0x1?, 0xaf?, 0x78?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91ef40 sp=0x30d29e91ef20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e91efc8 sp=0x30d29e91ef40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e91efe0 sp=0x30d29e91efc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91efe8 sp=0x30d29e91efe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 35 gp=0x30d29e9850e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b1dc6df?, 0x1?, 0xcd?, 0x32?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9cf740 sp=0x30d29e9cf720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9cf7c8 sp=0x30d29e9cf740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9cf7e0 sp=0x30d29e9cf7c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9cf7e8 sp=0x30d29e9cf7e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 50 gp=0x30d29ed841e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4289c0e60e?, 0x1?, 0xbe?, 0x12?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9caf40 sp=0x30d29e9caf20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9cafc8 sp=0x30d29e9caf40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9cafe0 sp=0x30d29e9cafc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9cafe8 sp=0x30d29e9cafe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 7 gp=0x30d29eafb4a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b22e27e?, 0x3?, 0xc6?, 0x6c?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e91f740 sp=0x30d29e91f720 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e91f7c8 sp=0x30d29e91f740 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e91f7e0 sp=0x30d29e91f7c8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e91f7e8 sp=0x30d29e91f7e0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 36 gp=0x30d29e9852c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x428b292f00?, 0x3?, 0x69?, 0x95?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9cff40 sp=0x30d29e9cff20 pc=0x48d9aa
+runtime.gcBgMarkWorker(0x30d29ebfe000)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1807 +0xeb fp=0x30d29e9cffc8 sp=0x30d29e9cff40 pc=0x433fcb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0x17 fp=0x30d29e9cffe0 sp=0x30d29e9cffc8 pc=0x484597
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9cffe8 sp=0x30d29e9cffe0 pc=0x4949a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mgc.go:1711 +0xfc
+
+goroutine 51 gp=0x30d29ed84780 m=nil [cleanup wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9d0f68 sp=0x30d29e9d0f48 pc=0x48d9aa
+runtime.goparkunlock(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:480
+runtime.(*cleanupQueue).dequeue(0xad3eb40)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mcleanup.go:522 +0xd3 fp=0x30d29e9d0fa0 sp=0x30d29e9d0f68 pc=0x42d133
+runtime.runCleanups()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mcleanup.go:718 +0x45 fp=0x30d29e9d0fe0 sp=0x30d29e9d0fa0 pc=0x42d7a5
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9d0fe8 sp=0x30d29e9d0fe0 pc=0x4949a1
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/mcleanup.go:672 +0xa5
+
+goroutine 82 gp=0x30d29f7414a0 m=nil [select, locked to thread]:
+runtime.gopark(0x30d29e9cdfa8?, 0x2?, 0x68?, 0x0?, 0x30d29e9cdf94?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9cde18 sp=0x30d29e9cddf8 pc=0x48d9aa
+runtime.selectgo(0x30d29e9cdfa8, 0x30d29e9cdf90, 0x0?, 0x0, 0x1?, 0x1)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/select.go:351 +0xa97 fp=0x30d29e9cdf58 sp=0x30d29e9cde18 pc=0x467f57
+runtime.ensureSigM.func1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/signal_unix.go:1093 +0x188 fp=0x30d29e9cdfe0 sp=0x30d29e9cdf58 pc=0x4881e8
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9cdfe8 sp=0x30d29e9cdfe0 pc=0x4949a1
+created by runtime.ensureSigM in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/signal_unix.go:1076 +0xc5
+
+goroutine 38 gp=0x30d29f24c960 m=5 mp=0x30d29e980808 [syscall]:
+runtime.notetsleepg(0xad680c0, 0xffffffffffffffff)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/lock_futex.go:123 +0x29 fp=0x30d29f4e6fa0 sp=0x30d29f4e6f78 pc=0x422989
+os/signal.signal_recv()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/sigqueue.go:152 +0x98 fp=0x30d29f4e6fc0 sp=0x30d29f4e6fa0 pc=0x48fd98
+os/signal.loop()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/os/signal/signal_unix.go:23 +0x13 fp=0x30d29f4e6fe0 sp=0x30d29f4e6fc0 pc=0x15d9533
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29f4e6fe8 sp=0x30d29f4e6fe0 pc=0x4949a1
+created by os/signal.Notify.func2.1 in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/os/signal/signal.go:164 +0x1f
+
+goroutine 83 gp=0x30d29f741a40 m=nil [select]:
+runtime.gopark(0x30d29e9d1798?, 0x2?, 0x0?, 0x0?, 0x30d29e9d178c?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9d1618 sp=0x30d29e9d15f8 pc=0x48d9aa
+runtime.selectgo(0x30d29e9d1798, 0x30d29e9d1788, 0x0?, 0x0, 0x0?, 0x1)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/select.go:351 +0xa97 fp=0x30d29e9d1758 sp=0x30d29e9d1618 pc=0x467f57
+os/signal.NotifyContext.func1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/os/signal/signal.go:304 +0x7c fp=0x30d29e9d17e0 sp=0x30d29e9d1758 pc=0x15d993c
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9d17e8 sp=0x30d29e9d17e0 pc=0x4949a1
+created by os/signal.NotifyContext in goroutine 1
+	/opt/hostedtoolcache/go/1.27.4/x64/src/os/signal/signal.go:303 +0x165
+
+goroutine 84 gp=0x30d29f741c20 m=nil [chan receive]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29e9d1ea8 sp=0x30d29e9d1e88 pc=0x48d9aa
+runtime.chanrecv(0x30d29e93e230, 0x0, 0x1)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/chan.go:667 +0x4ae fp=0x30d29e9d1f20 sp=0x30d29e9d1ea8 pc=0x41cd2e
+runtime.chanrecv1(0x0?, 0x0?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/chan.go:509 +0x12 fp=0x30d29e9d1f48 sp=0x30d29e9d1f20 pc=0x41c852
+github.com/aquasecurity/trivy/pkg/commands.NotifyContext.func1()
+	/home/runner/work/trivy/trivy/pkg/commands/signal.go:24 +0x38 fp=0x30d29e9d1fe0 sp=0x30d29e9d1f48 pc=0x4b5db38
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29e9d1fe8 sp=0x30d29e9d1fe0 pc=0x4949a1
+created by github.com/aquasecurity/trivy/pkg/commands.NotifyContext in goroutine 1
+	/home/runner/work/trivy/trivy/pkg/commands/signal.go:23 +0xf7
+
+goroutine 55 gp=0x30d2a00003c0 m=nil [IO wait]:
+runtime.gopark(0x30d29f771898?, 0x4d810b8?, 0x8b?, 0x60?, 0x1a?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29f771820 sp=0x30d29f771800 pc=0x48d9aa
+runtime.netpollblock(0xffffffffffffffff?, 0x9f7718a0?, 0xd2?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/netpoll.go:575 +0xf7 fp=0x30d29f771858 sp=0x30d29f771820 pc=0x44ecf7
+internal/poll.runtime_pollWait(0x7fa00d871600, 0x72)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/netpoll.go:351 +0x85 fp=0x30d29f771878 sp=0x30d29f771858 pc=0x48cba5
+internal/poll.(*pollDesc).wait(0x30d29e88fd80?, 0x30d29fec6000?, 0x0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_poll_runtime.go:84 +0x27 fp=0x30d29f7718b0 sp=0x30d29f771878 pc=0x4d6287
+internal/poll.(*pollDesc).waitRead(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x30d29e88fd80, {0x30d29fec6000, 0x1300, 0x1300})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_unix.go:170 +0x2a8 fp=0x30d29f771948 sp=0x30d29f7718b0 pc=0x4d7308
+net.(*netFD).Read(0x30d29e88fd80, {0x30d29fec6000?, 0x30d29fef4320?, 0x30d29f7719d8?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/fd_posix.go:68 +0x25 fp=0x30d29f771990 sp=0x30d29f771948 pc=0x5e5f65
+net.(*conn).Read(0x30d29f902038, {0x30d29fec6000?, 0x30d29f771a00?, 0x0?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/net.go:196 +0x45 fp=0x30d29f7719d8 sp=0x30d29f771990 pc=0x5f5a25
+crypto/tls.(*Conn).readFromUntil(0x30d29ee5e408, {0xa9250b8, 0x30d29f902038}, 0x30d29f771c20?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:820 +0xf4 fp=0x30d29f771a48 sp=0x30d29f7719d8 pc=0x7e4254
+crypto/tls.(*Conn).readRecordOrCCS(0x30d29ee5e408, 0x0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:626 +0x3fb fp=0x30d29f771c30 sp=0x30d29f771a48 pc=0x7e12bb
+crypto/tls.(*Conn).readRecord(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:588
+crypto/tls.(*Conn).Read(0x30d29ee5e408, {0x30d29ffed000, 0x1000, 0x4834a0?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:1392 +0x148 fp=0x30d29f771c98 sp=0x30d29f771c30 pc=0x7e7a68
+bufio.(*Reader).Read(0x30d29f5ee6c0, {0x30d29fa42134, 0x9, 0xa9225f8?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/bufio/bufio.go:245 +0x193 fp=0x30d29f771cd0 sp=0x30d29f771c98 pc=0x60db73
+io.ReadAtLeast({0xa923078, 0x30d29f5ee6c0}, {0x30d29fa42134, 0x9, 0x9}, 0x9)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/io/io.go:335 +0x83 fp=0x30d29f771d18 sp=0x30d29f771cd0 pc=0x4ca423
+io.ReadFull(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/io/io.go:354
+net/http/internal/http2.readFrameHeader({0x30d29fa42134, 0x9, 0x182?}, {0xa923078?, 0x30d29f5ee6c0?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:252 +0x65 fp=0x30d29f771d68 sp=0x30d29f771d18 pc=0x875185
+net/http/internal/http2.(*Framer).ReadFrameHeader(0x30d29fa420f0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:525 +0x67 fp=0x30d29f771de0 sp=0x30d29f771d68 pc=0x8757e7
+net/http/internal/http2.(*Framer).ReadFrame(0x30d29fa420f0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:584 +0x18 fp=0x30d29f771e18 sp=0x30d29f771de0 pc=0x875f78
+net/http/internal/http2.(*clientConnReadLoop).run(0x30d29f771fa8)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:2076 +0xdb fp=0x30d29f771f60 sp=0x30d29f771e18 pc=0x89595b
+net/http/internal/http2.(*ClientConn).readLoop(0x30d29f5c7180)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:1942 +0x52 fp=0x30d29f771fc8 sp=0x30d29f771f60 pc=0x894f12
+net/http/internal/http2.(*Transport).newClientConn.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:701 +0x17 fp=0x30d29f771fe0 sp=0x30d29f771fc8 pc=0x8a1617
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29f771fe8 sp=0x30d29f771fe0 pc=0x4949a1
+created by net/http/internal/http2.(*Transport).newClientConn in goroutine 54
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:701 +0xd87
+
+goroutine 45 gp=0x30d29f24d860 m=nil [IO wait]:
+runtime.gopark(0x7da5f1?, 0x0?, 0x27?, 0x0?, 0x27?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/proc.go:474 +0xca fp=0x30d29fdb3820 sp=0x30d29fdb3800 pc=0x48d9aa
+runtime.netpollblock(0xffffffffffffffff?, 0x9fdb38a0?, 0xd2?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/netpoll.go:575 +0xf7 fp=0x30d29fdb3858 sp=0x30d29fdb3820 pc=0x44ecf7
+internal/poll.runtime_pollWait(0x7fa00d871800, 0x72)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/netpoll.go:351 +0x85 fp=0x30d29fdb3878 sp=0x30d29fdb3858 pc=0x48cba5
+internal/poll.(*pollDesc).wait(0x30d29ebb2100?, 0x30d29fec7300?, 0x0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_poll_runtime.go:84 +0x27 fp=0x30d29fdb38b0 sp=0x30d29fdb3878 pc=0x4d6287
+internal/poll.(*pollDesc).waitRead(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x30d29ebb2100, {0x30d29fec7300, 0x1300, 0x1300})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/internal/poll/fd_unix.go:170 +0x2a8 fp=0x30d29fdb3948 sp=0x30d29fdb38b0 pc=0x4d7308
+net.(*netFD).Read(0x30d29ebb2100, {0x30d29fec7300?, 0x3?, 0x30d29fdb39d8?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/fd_posix.go:68 +0x25 fp=0x30d29fdb3990 sp=0x30d29fdb3948 pc=0x5e5f65
+net.(*conn).Read(0x30d29ea021f8, {0x30d29fec7300?, 0x30d29fdb3a00?, 0x7da4dc?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/net.go:196 +0x45 fp=0x30d29fdb39d8 sp=0x30d29fdb3990 pc=0x5f5a25
+crypto/tls.(*Conn).readFromUntil(0x30d29f6c9008, {0xa9250b8, 0x30d29ea021f8}, 0x30d29fdb3c20?)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:820 +0xf4 fp=0x30d29fdb3a48 sp=0x30d29fdb39d8 pc=0x7e4254
+crypto/tls.(*Conn).readRecordOrCCS(0x30d29f6c9008, 0x0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:626 +0x3fb fp=0x30d29fdb3c30 sp=0x30d29fdb3a48 pc=0x7e12bb
+crypto/tls.(*Conn).readRecord(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:588
+crypto/tls.(*Conn).Read(0x30d29f6c9008, {0x30d29f0db000, 0x1000, 0x468f90?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/crypto/tls/conn.go:1392 +0x148 fp=0x30d29fdb3c98 sp=0x30d29fdb3c30 pc=0x7e7a68
+bufio.(*Reader).Read(0x30d29fdc4900, {0x30d29f820134, 0x9, 0xad49de0?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/bufio/bufio.go:245 +0x193 fp=0x30d29fdb3cd0 sp=0x30d29fdb3c98 pc=0x60db73
+io.ReadAtLeast({0xa923078, 0x30d29fdc4900}, {0x30d29f820134, 0x9, 0x9}, 0x9)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/io/io.go:335 +0x83 fp=0x30d29fdb3d18 sp=0x30d29fdb3cd0 pc=0x4ca423
+io.ReadFull(...)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/io/io.go:354
+net/http/internal/http2.readFrameHeader({0x30d29f820134, 0x9, 0x899e47?}, {0xa923078?, 0x30d29fdc4900?})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:252 +0x65 fp=0x30d29fdb3d68 sp=0x30d29fdb3d18 pc=0x875185
+net/http/internal/http2.(*Framer).ReadFrameHeader(0x30d29f8200f0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:525 +0x67 fp=0x30d29fdb3de0 sp=0x30d29fdb3d68 pc=0x8757e7
+net/http/internal/http2.(*Framer).ReadFrame(0x30d29f8200f0)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/frame.go:584 +0x18 fp=0x30d29fdb3e18 sp=0x30d29fdb3de0 pc=0x875f78
+net/http/internal/http2.(*clientConnReadLoop).run(0x30d29fdb3fa8)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:2076 +0xdb fp=0x30d29fdb3f60 sp=0x30d29fdb3e18 pc=0x89595b
+net/http/internal/http2.(*ClientConn).readLoop(0x30d29f028a80)
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:1942 +0x52 fp=0x30d29fdb3fc8 sp=0x30d29fdb3f60 pc=0x894f12
+net/http/internal/http2.(*Transport).newClientConn.gowrap1()
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:701 +0x17 fp=0x30d29fdb3fe0 sp=0x30d29fdb3fc8 pc=0x8a1617
+runtime.goexit({})
+	/opt/hostedtoolcache/go/1.27.4/x64/src/runtime/asm_amd64.s:1264 +0x1 fp=0x30d29fdb3fe8 sp=0x30d29fdb3fe0 pc=0x4949a1
+created by net/http/internal/http2.(*Transport).newClientConn in goroutine 44
+	/opt/hostedtoolcache/go/1.27.4/x64/src/net/http/internal/http2/transport.go:701 +0xd87
