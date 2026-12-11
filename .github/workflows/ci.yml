@@ -136,8 +136,32 @@ jobs:
       #   p/secrets         secrets en dur
       #   .semgrep/rules    2 regles ecrites pour ce projet (voir le fichier)
       # --error : sortie != 0 des qu'un finding bloquant est trouve.
+      # ATTENTION : `--output` ne peut PAS etre repete. Ecrire
+      # `--text --output=a.txt --sarif --output=b.sarif` fait sortir Semgrep
+      # sur une erreur d'usage ("option '--output' cannot be repeated"), AVANT
+      # d'avoir analyse quoi que ce soit. Le job paraissait alors avoir trouve
+      # des problemes alors qu'il n'avait jamais scanne. D'ou deux invocations
+      # distinctes, une par format.
+      #
+      # set -o pipefail : sans lui, le code de sortie serait celui de `tee`,
+      # et le `--error` de Semgrep passerait inapercu.
       - name: Scan Semgrep
         id: scan
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          semgrep scan \
+            --config=p/python \
+            --config=p/security-audit \
+            --config=p/secrets \
+            --config=.semgrep/rules \
+            --metrics=off \
+            --error \
+            . 2>&1 | tee semgrep.txt
+
+      - name: Rapport SARIF (seconde invocation, un seul format)
+        if: always()
         continue-on-error: true
         run: |
           semgrep scan \
@@ -146,8 +170,6 @@ jobs:
             --config=p/secrets \
             --config=.semgrep/rules \
             --metrics=off \
-            --error \
-            --text --output=semgrep.txt \
             --sarif --output=semgrep.sarif \
             .
 
@@ -158,7 +180,7 @@ jobs:
           {
             echo "## Semgrep (SAST)"
             echo '```'
-            cat semgrep.txt 2>/dev/null | tail -n 60 || echo "Aucune sortie."
+            tail -n 60 semgrep.txt 2>/dev/null || echo "Aucune sortie."
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
