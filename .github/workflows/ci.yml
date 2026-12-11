@@ -48,7 +48,7 @@ jobs:
     name: "1 - Qualite et tests"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -99,7 +99,7 @@ jobs:
       pip_audit: ${{ steps.pip_audit.outcome }}
       hadolint:  ${{ steps.hadolint.outcome }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # INDISPENSABLE pour que Gitleaks voie l'historique
 
@@ -235,7 +235,7 @@ jobs:
       trivy_image: ${{ steps.trivy_image.outcome }}
       zap:         ${{ steps.verdict.outcome }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build de l'image
         run: |
