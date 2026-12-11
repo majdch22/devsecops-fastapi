@@ -1,5 +1,37 @@
 # Captures d'ecran — liste de prise de vue
 
+**Depot :** <https://github.com/majdch22/devsecops-fastapi>
+
+## Liens directs
+
+| Page | URL |
+|---|---|
+| Executions du pipeline | <https://github.com/majdch22/devsecops-fastapi/actions> |
+| Onglet Security (alertes SARIF) | <https://github.com/majdch22/devsecops-fastapi/security/code-scanning> |
+| Creer la Pull Request | <https://github.com/majdch22/devsecops-fastapi/pull/new/fix/durcissement-securite> |
+| Protection de branche | <https://github.com/majdch22/devsecops-fastapi/settings/branches> |
+| Inviter l'enseignante (role Write) | <https://github.com/majdch22/devsecops-fastapi/settings/access> |
+| Pull Requests de Dependabot | <https://github.com/majdch22/devsecops-fastapi/pulls> |
+
+## Les deux captures les plus importantes
+
+Si le temps manque, ce sont celles-la qu'il faut :
+
+1. **La barriere de securite sur la branche de base** — onglet *Summary* d'une
+   execution sur `main`. Le tableau y liste chaque controle avec son verdict,
+   et l'on voit quatre controles bloquants en echec. C'est la preuve que la
+   chaine detecte ET bloque.
+2. **La meme vue sur la branche corrigee** — tous les controles au vert. La
+   paire avant/apres vaut tous les commentaires.
+
+> **Comment lire un job rouge.** Deux episodes de ce projet (sections 3.2 et
+> 3.3 de [`../03-findings.md`](../03-findings.md)) ont montre qu'un job rouge
+> peut signifier « le controle a trouve quelque chose » **ou** « le controle
+> n'a pas demarre », et qu'un job vert peut signifier « rien a signaler »
+> **ou** « le controle n'a rien verifie ». Pour les captures du rapport,
+> ouvrir le job et montrer la sortie de l'outil, pas seulement la pastille de
+> couleur.
+
 L'enonce exige un *"Rapport de realisation (Captures d'ecran des differentes
 etapes et des tests)"*. La valeur d'une capture ne vient pas de l'outil qu'elle
 montre, mais de la **paire avant / apres** qu'elle permet de constituer : une
