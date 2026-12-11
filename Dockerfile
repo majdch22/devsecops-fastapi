@@ -3,7 +3,7 @@
 # point de depart mesurable. Les scanners (Hadolint, Trivy config, Trivy image)
 # relevent ses defauts dans docs/security/baseline/, et la version durcie
 # corrige chacun d'eux.
-FROM python:3.12
+FROM python:3.13
 
 WORKDIR /app
 
