@@ -229,6 +229,25 @@ def reecrire_liens(md: str) -> str:
     return md
 
 
+def integrer_figures(html: str) -> str:
+    """Remplace les <img src="figures/..."> par l'image encodee en base64.
+
+    Le HTML produit doit etre autonome : un chemin relatif ne survivrait ni au
+    deplacement du fichier ni a la conversion PDF.
+    """
+    def remplacer(m):
+        alt, nom = m.group(1), m.group(2)
+        chemin = DOCS / "figures" / nom
+        uri = image_en_base64(chemin) if chemin.exists() else None
+        if not uri:
+            return f'<p><em>Figure absente : {nom}</em></p>'
+        return (f'<figure><img src="{uri}" alt="{alt}">'
+                f'<figcaption>{alt}</figcaption></figure>')
+
+    return re.sub(r'<img alt="([^"]*)" src="figures/([^"]+)"\s*/?>',
+                  remplacer, html)
+
+
 def en_html(md: str) -> str:
     import markdown
     return markdown.markdown(
@@ -383,7 +402,7 @@ def construire_html() -> str:
             continue
         md = reecrire_liens(lire(chemin))
         # Le premier titre de niveau 1 du document porte l'ancre du chapitre.
-        html = en_html(md)
+        html = integrer_figures(en_html(md))
         html = re.sub(r"<h1>", f'<h1 class="premier" id="chap-{num}">', html, count=1)
         if "<h1" not in html:
             html = f'<h1 id="chap-{num}">{titre}</h1>' + html

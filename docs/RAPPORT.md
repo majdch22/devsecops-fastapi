@@ -49,6 +49,8 @@ different — et c'est leur combinaison qui donne une couverture utile.
 | **IaC / config** | Dockerfile, manifestes | execution en root, absence de controle de sante |
 | **DAST** | l'application **en marche** | en-tetes manquants, comportement reel |
 
+![Figure 2 — Qui regarde quoi, et a quel moment](figures/fig-2-familles.png)
+
 La difference entre SAST et DAST est la plus importante a saisir : le SAST lit le
 code et peut donc designer la ligne fautive, mais il ne sait pas ce que
 l'application fait reellement une fois demarree. Le DAST interroge l'application
@@ -175,6 +177,8 @@ jobs :
                             v
   barriere           lit tous les verdicts et decide : rouge ou vert
 ```
+
+![Figure 1 — Le pipeline : quatre jobs](figures/fig-1-pipeline.png)
 
 ## Le principe de conception : scanner d'abord, bloquer a la fin
 
@@ -537,6 +541,8 @@ habillent aussi les reponses de pre-vol (`OPTIONS`). Enregistres avant, ils
 auraient manque ces reponses.
 
 ## Les mesures, avant et apres
+
+![Figure 3 — Mesures avant et apres durcissement](figures/fig-3-mesures.png)
 
 Toutes ces valeurs proviennent de sorties d'outils brutes, archivees dans le
 depot sous `docs/security/baseline/` et `docs/security/after/`.
