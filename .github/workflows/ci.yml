@@ -98,11 +98,16 @@ jobs:
       - name: Installation des dependances
         run: pip install -r requirements-dev.txt
 
-      # `git ls-files '*.py'` plutot qu'une liste figee : la commande reste
-      # juste quelle que soit la branche, y compris sur la branche de base qui
-      # n'a pas encore de conftest.py.
+      # Glob shell plutot qu'une liste figee : la commande reste juste quelle
+      # que soit la branche, y compris sur la branche de base qui n'a pas
+      # encore de conftest.py.
+      #
+      # Et glob plutot que `git ls-files` : ce job tourne dans le conteneur
+      # python:3.12-slim, qui ne contient pas git. Dans ce cas actions/checkout
+      # ne clone pas, il telecharge une archive via l'API -- il n'y a donc
+      # aucun repertoire .git et toute commande git echouerait ici.
       - name: Analyse de la qualite du code (score /10)
-        run: pylint $(git ls-files '*.py')
+        run: pylint *.py
 
   # --- SAST : Semgrep (OUTIL EXIGE PAR L'ENONCE) ----------------------------
   #  Semgrep tourne ici via pip plutot que via `container: semgrep/semgrep`.
