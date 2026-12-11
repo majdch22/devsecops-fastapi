@@ -20,6 +20,7 @@
 | VULN-09 | Pas de `HEALTHCHECK` | `HEALTHCHECK` defini | Trivy config |
 | VULN-10 | En-tetes de securite absents | Middleware dedie, 6 en-tetes | OWASP ZAP + 1 test |
 | VULN-11 | `uv.lock` obsolete : 1 CVE critique | Source de verite unique : `uv.lock` supprime, deps retirees de `pyproject.toml` | Trivy fs |
+| VULN-12 | Image de base en retard : 9 CVE HIGH | `apt-get upgrade` au build | Trivy image : **9 HIGH -> 0** |
 
 ---
 

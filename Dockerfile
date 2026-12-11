@@ -37,7 +37,25 @@ FROM python:3.12-slim
 # arbitraire obtenue dans l'application dispose alors des privileges maximaux
 # dans le conteneur. Le compte est cree sans mot de passe et sans shell de
 # connexion : il ne sert qu'a executer le processus.
-RUN groupadd --system --gid 1001 appgroup \
+# Application des correctifs de securite de la distribution, puis creation du
+# compte de service -- en une seule couche.
+#
+# Pourquoi `apt-get upgrade` : l'image `python:3.12-slim` n'est reconstruite
+# que periodiquement. Entre deux reconstructions, elle accumule le retard sur
+# les mises a jour de securite Debian. Le scan de l'image durcie remontait
+# ainsi 9 CVE de severite HIGH (openssl, glibc, libzstd), toutes DEJA
+# corrigees en amont : il ne manquait que la mise a jour.
+#
+# Contrepartie assumee : le build devient moins reproductible, puisqu'il
+# recupere les paquets du jour. C'est un arbitrage classique entre
+# reproductibilite et fraicheur des correctifs ; pour une image exposee sur le
+# reseau, la fraicheur l'emporte. L'horodatage exact de ce qui est livre reste
+# tracable grace au SBOM publie par le pipeline.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 1001 appgroup \
  && useradd --system --uid 1001 --gid appgroup --no-create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app

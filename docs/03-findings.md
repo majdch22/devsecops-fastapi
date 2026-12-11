@@ -25,6 +25,7 @@
 | [VULN-09](#vuln-09) | Absence de `HEALTHCHECK` | Faible | Trivy config | Ouvert |
 | [VULN-10](#vuln-10) | En-tetes de securite HTTP absents | Moyenne | OWASP ZAP | Ouvert |
 | [VULN-11](#vuln-11) | Fichier de verrouillage obsolete et orphelin : 1 CVE critique | **Critique** | Trivy fs (pipeline) | Ouvert |
+| [VULN-12](#vuln-12) | Image de base en retard sur les correctifs Debian : 9 CVE HIGH | **Elevee** | Trivy image (pipeline) | Ouvert |
 
 ---
 
@@ -533,3 +534,86 @@ sur **l'integralite du depot** l'a trouve en quelques secondes.
 Un pipeline de securite ne doit pas scanner « le code de l'application » mais
 **tout ce que le depot contient**. Le danger se loge dans ce qu'on a cesse de
 regarder.
+
+
+---
+
+## VULN-12 — L'image de base accumule du retard sur les correctifs {#vuln-12}
+
+| | |
+|---|---|
+| **Severite** | Elevee |
+| **Emplacement** | `Dockerfile` — `FROM python:3.12-slim` |
+| **Detecte par** | Trivy image, **dans le pipeline, sur l'image deja durcie** |
+| **Preuve** | [`security/after/trivy-image-progression.txt`](security/after/trivy-image-progression.txt) |
+
+### Le finding que le durcissement n'avait pas resolu
+
+Passer de `python:3.12` (1.74 Go) a `python:3.12-slim` avec un build
+multi-etapes fait tomber l'image a **202 Mo**. On pouvait croire le sujet
+clos — l'image est dix fois plus petite, tous les paquets Python sont a jour.
+
+Trivy a montre que non :
+
+```
+devsecops-fastapi (debian 13.8)   Total: 9 (HIGH: 9, CRITICAL: 0)
+
+libc-bin / libc6           CVE-2026-136270   2.41-12+deb13u5  -> u6
+libssl3t64 / openssl /     CVE-2026-107494   3.5.9-1~deb13u1  -> 3.5.10-1~deb13u1
+  openssl-provider-legacy
+libzstd1                   CVE-2026-124851   1.5.7+dfsg-1     -> +deb13u1
+```
+
+Neuf vulnerabilites HIGH, dans OpenSSL, la glibc et zstd — et **toutes deja
+corrigees en amont par Debian**. Il ne manquait que la mise a jour.
+
+### La cause
+
+Une image de base officielle n'est reconstruite que periodiquement. Entre deux
+reconstructions, Debian publie ses correctifs de securite, et l'image prend du
+retard. Au moment du scan, `python:3.12-slim` etait en retard de plusieurs
+mises a jour.
+
+**Choisir une image de base minimale reduit la surface d'attaque ; cela ne la
+maintient pas a jour.** Ce sont deux problemes distincts, et le second est
+souvent oublie parce que le premier donne l'impression d'avoir traite le sujet.
+
+### Correction
+
+```dockerfile
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 1001 appgroup \
+ && useradd --system --uid 1001 --gid appgroup \
+            --no-create-home --shell /usr/sbin/nologin appuser
+```
+
+Resultat verifie : **9 HIGH -> 0**.
+
+| Etat de l'image | Taille | CVE HIGH/CRITICAL |
+|---|---|---|
+| v1 naive (`python:3.12`) | 1.74 Go | base complete |
+| v2 durcie (slim + multi-etapes) | 202 Mo | **9 HIGH** |
+| v3 + correctifs distribution | 243 Mo | **0** |
+
+### L'arbitrage assume
+
+`apt-get upgrade` rend le build **moins reproductible** : deux constructions a
+deux dates differentes n'installent pas exactement les memes paquets. C'est
+l'exact oppose de ce qu'on a exige pour les dependances Python en
+[VULN-04](#vuln-04), et la contradiction merite d'etre assumee plutot que
+masquee.
+
+Pourquoi trancher differemment ici : les dependances applicatives sont du code
+qu'on choisit et dont une montee de version peut casser le comportement ; les
+correctifs de securite de la distribution sont des correctifs retro-compatibles
+par construction, sur des composants exposes au reseau comme OpenSSL. Pour une
+image exposee, la fraicheur des correctifs l'emporte sur la reproductibilite
+parfaite.
+
+Et la reproductibilite n'est pas perdue pour autant : le **SBOM** publie par le
+pipeline a chaque build enregistre la liste exacte des paquets livres. On sait
+toujours ce qui tourne, meme si on ne peut pas le reconstruire a l'identique.
+C'est precisement a cela que sert un SBOM.

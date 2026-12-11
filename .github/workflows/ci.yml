@@ -525,10 +525,15 @@ jobs:
           format: cyclonedx
           output: sbom.cdx.json
 
+      # Non bloquant : le SBOM est un livrable d'inventaire, pas un controle.
+      # Son absence ne doit pas faire echouer le pipeline.
       - uses: actions/upload-artifact@v5
+        if: always()
+        continue-on-error: true
         with:
           name: sbom
           path: sbom.cdx.json
+          if-no-files-found: warn
 
   # ===========================================================================
   #  STAGE 5 - DAST : OWASP ZAP (OUTIL EXIGE PAR L'ENONCE)

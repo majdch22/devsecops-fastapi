@@ -1,0 +1,38 @@
+Scan de l'image de conteneur - progression du durcissement
+=========================================================
+
+Trois etats de la meme application, scannes avec la meme commande :
+  trivy image --severity CRITICAL,HIGH --ignore-unfixed
+
++----------------------------------+---------+---------------------+
+| Etat de l'image                  | Taille  | CVE HIGH/CRITICAL   |
++----------------------------------+---------+---------------------+
+| v1 naive (FROM python:3.12)      | 1.74 Go | (base complete)     |
+| v2 durcie (slim + multi-etapes)  |  202 Mo | 9 HIGH              |
+| v3 + correctifs distribution     |  243 Mo | 0                   |
++----------------------------------+---------+---------------------+
+
+--- Les 9 CVE de l'etat v2 (toutes deja corrigees en amont) -----------------
+libc-bin / libc6          CVE-2026-136270  HIGH  2.41-12+deb13u5 -> u6
+libssl3t64 / openssl /    CVE-2026-107494  HIGH  3.5.9-1~deb13u1 -> 3.5.10
+  openssl-provider-legacy
+libzstd1                  CVE-2026-124851  HIGH  1.5.7+dfsg-1 -> +deb13u1
+
+--- Etat v3, apres apt-get upgrade ------------------------------------------
+
+Report Summary
+
+┌─────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                 Target                  │  Type  │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ devsecops-fastapi:patched (debian 13.8) │ debian │        0        │    -    │
+└─────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Conclusion : choisir une image de base 'slim' reduit la surface d'attaque,
+mais ne suffit pas. L'image de base accumule du retard sur les correctifs
+de la distribution entre deux reconstructions amont. Il faut appliquer les
+mises a jour au moment du build.
