@@ -24,6 +24,7 @@
 | [VULN-08](#vuln-08) | `COPY . .` sans `.dockerignore` — `.git` dans l'image | Moyenne | Constat + Trivy secret | Ouvert |
 | [VULN-09](#vuln-09) | Absence de `HEALTHCHECK` | Faible | Trivy config | Ouvert |
 | [VULN-10](#vuln-10) | En-tetes de securite HTTP absents | Moyenne | OWASP ZAP | Ouvert |
+| [VULN-11](#vuln-11) | Fichier de verrouillage obsolete et orphelin : 1 CVE critique | **Critique** | Trivy fs (pipeline) | Ouvert |
 
 ---
 
@@ -465,3 +466,70 @@ L'application ne renvoie aucun en-tete de securite. Attendus et absents :
 en-tete manquant : il n'y a pas de ligne de code a incriminer, l'absence n'est
 visible que dans une **reponse HTTP reelle**. C'est l'illustration exacte de la
 complementarite SAST / DAST defendue dans [`02-outils.md`](02-outils.md).
+
+
+---
+
+## VULN-11 — Fichier de verrouillage obsolete, oublie et vulnerable {#vuln-11}
+
+| | |
+|---|---|
+| **Severite** | **Critique** |
+| **Emplacement** | `uv.lock`, herite du TP2 |
+| **Detecte par** | Trivy filesystem, **dans le pipeline** |
+| **CWE** | CWE-1104 — Use of Unmaintained Third Party Components |
+
+### Comment il a ete trouve
+
+Celui-ci n'etait pas prevu. Il est apparu lorsque le pipeline a tourne sur la
+branche **deja corrigee** : tous les controles etaient verts sauf Trivy
+filesystem, qui signalait deux CVE dans un fichier auquel personne n'avait
+pense.
+
+```
+uv.lock (uv)
+Total: 2 (HIGH: 1, CRITICAL: 1)
+
+certifi    CVE-2026-144304  CRITICAL  2026.7.22  -> 2026.10.18
+dnspython  CVE-2026-128089  HIGH      2.9.0      -> 2.9.2
+```
+
+### Pourquoi c'est le finding le plus realiste du projet
+
+Le depot portait **trois declarations de dependances concurrentes** :
+
+| Fichier | Contenu | Utilise par |
+|---|---|---|
+| `requirements.txt` | `fastapi==0.162.0`, `uvicorn==0.54.0` | le `Dockerfile` et le pipeline |
+| `pyproject.toml` | `fastapi[standard]>=0.143.0` | **rien** |
+| `uv.lock` | arbre complet fige au TP2 | **rien** |
+
+`uv.lock` datait du TP2. Il n'etait installe par rien : ni le `Dockerfile`, ni
+le pipeline, ni le `.dockerignore` ne le mentionnaient. Il etait donc
+**invisible** — et c'est exactement pour cela qu'il n'avait jamais ete mis a
+jour. Personne ne patche ce qu'il ignore expedier.
+
+C'est le scenario d'incident le plus banal en entreprise : la faille n'est pas
+dans le code qu'on relit, elle est dans un fichier oublie que plus personne ne
+regarde. Aucune relecture humaine ne l'aurait trouve ; un scanner automatise
+sur **l'integralite du depot** l'a trouve en quelques secondes.
+
+### Correction
+
+| Option | Retenue ? | Pourquoi |
+|---|---|---|
+| Ajouter `uv.lock` au `.trivyignore` | **Non** | Faire taire le scanner laisse les CVE en place. C'est precisement la mauvaise pratique que ce projet documente |
+| Mettre a jour `uv.lock` (`uv lock --upgrade`) | Non | Corrigerait les CVE, mais laisserait **trois** sources de verite qui divergeront a nouveau |
+| **Source de verite unique** | **Oui** | `uv.lock` supprime, declaration de dependances retiree de `pyproject.toml`. Il ne reste que `requirements.txt` et `requirements-dev.txt`, les seuls fichiers reellement installes |
+
+> Nota : la suppression se justifie **parce que ce fichier n'etait la source de
+> verite de rien**. Si le projet utilisait reellement `uv` pour construire, la
+> bonne correction serait `uv lock --upgrade`, pas la suppression. Supprimer un
+> fichier pour faire taire un scanner est une faute ; supprimer un doublon
+> obsolete qui n'a jamais rien construit est du menage.
+
+### La lecon
+
+Un pipeline de securite ne doit pas scanner « le code de l'application » mais
+**tout ce que le depot contient**. Le danger se loge dans ce qu'on a cesse de
+regarder.

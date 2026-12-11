@@ -19,6 +19,7 @@
 | VULN-08 | `COPY . .` embarquait `.git` | `COPY` cible + `.dockerignore` | Inspection de l'image |
 | VULN-09 | Pas de `HEALTHCHECK` | `HEALTHCHECK` defini | Trivy config |
 | VULN-10 | En-tetes de securite absents | Middleware dedie, 6 en-tetes | OWASP ZAP + 1 test |
+| VULN-11 | `uv.lock` obsolete : 1 CVE critique | Source de verite unique : `uv.lock` supprime, deps retirees de `pyproject.toml` | Trivy fs |
 
 ---
 

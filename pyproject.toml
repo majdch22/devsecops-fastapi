@@ -1,9 +1,17 @@
+# Metadonnees du projet uniquement.
+#
+# VULN-11 : ce fichier declarait aussi des dependances
+# (`fastapi[standard]>=0.143.0`), et `uv.lock` en figeait une troisieme
+# version. Le depot portait donc TROIS declarations concurrentes, dont deux
+# que rien ne construisait ni ne mettait a jour -- et c'est justement la
+# qu'etaient les CVE.
+#
+# Source de verite unique : requirements.txt (execution) et
+# requirements-dev.txt (developpement). Ce sont les seuls fichiers installes
+# par le Dockerfile et par le pipeline.
 [project]
-name = "tp2devops"
-version = "0.1.0"
-description = "Add your description here"
+name = "devsecops-fastapi"
+version = "1.0.0"
+description = "API FastAPI support du projet DevSecOps (TP DevOps, ISIMS)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "fastapi[standard]>=0.143.0",
-]
