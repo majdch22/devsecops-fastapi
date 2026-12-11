@@ -153,6 +153,7 @@ jobs:
 
       - name: Resume dans le rapport du pipeline
         if: always()
+        continue-on-error: true
         run: |
           {
             echo "## Semgrep (SAST)"
@@ -163,6 +164,7 @@ jobs:
 
       - name: Publication SARIF dans l'onglet Security
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
@@ -170,6 +172,7 @@ jobs:
 
       - name: Archivage du rapport
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
           name: rapport-semgrep
@@ -192,7 +195,7 @@ jobs:
       - name: Scan Trivy (vuln + secret + misconfig)
         id: scan
         continue-on-error: true
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -206,7 +209,8 @@ jobs:
       # Security, y compris les severites non bloquantes.
       - name: Rapport SARIF complet
         if: always()
-        uses: aquasecurity/trivy-action@0.36.0
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -216,6 +220,7 @@ jobs:
 
       - name: Publication SARIF dans l'onglet Security
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-fs.sarif
@@ -223,6 +228,7 @@ jobs:
 
       - name: Archivage du rapport
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
           name: rapport-trivy-fs
@@ -275,6 +281,7 @@ jobs:
 
       - name: Publication SARIF dans l'onglet Security
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: bandit.sarif
@@ -319,9 +326,16 @@ jobs:
           format: sarif
           output-file: hadolint.sarif
           no-fail: false
+          # Explicite : par defaut l'action ne fait pas echouer sur un
+          # avertissement, alors que la CLI hadolint sort en code 1. Sans ce
+          # reglage, le job passait au VERT sur le Dockerfile v1 pourtant
+          # fautif -- un controle qui reussit silencieusement est pire qu'un
+          # controle absent.
+          failure-threshold: warning
 
       - name: Publication SARIF dans l'onglet Security
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: hadolint.sarif
@@ -455,7 +469,7 @@ jobs:
       - name: Scan des CVE de l'image
         id: scan
         continue-on-error: true
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -465,7 +479,8 @@ jobs:
 
       - name: Rapport SARIF complet
         if: always()
-        uses: aquasecurity/trivy-action@0.36.0
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: sarif
@@ -473,6 +488,7 @@ jobs:
 
       - name: Publication SARIF dans l'onglet Security
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-image.sarif
@@ -480,6 +496,7 @@ jobs:
 
       - name: Archivage du rapport
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
           name: rapport-trivy-image
@@ -501,16 +518,22 @@ jobs:
       - run: docker load < image.tar.gz
 
       - name: Generation du SBOM
-        uses: aquasecurity/trivy-action@0.36.0
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: cyclonedx
           output: sbom.cdx.json
 
+      # Non bloquant : le SBOM est un livrable d'inventaire, pas un controle.
+      # Son absence ne doit pas faire echouer le pipeline.
       - uses: actions/upload-artifact@v5
+        if: always()
+        continue-on-error: true
         with:
           name: sbom
           path: sbom.cdx.json
+          if-no-files-found: warn
 
   # ===========================================================================
   #  STAGE 5 - DAST : OWASP ZAP (OUTIL EXIGE PAR L'ENONCE)
@@ -522,7 +545,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     outputs:
-      status: ${{ steps.scan.outcome }}
+      # Le verdict vient de l'ETAPE D'EVALUATION, pas du scan lui-meme :
+      # zap-api-scan.py sort en code 0 des qu'il n'y a que des avertissements,
+      # et ses regles sont en WARN par defaut. Sur le code volontairement
+      # vulnerable de la branche de base, ZAP est donc passe au VERT alors
+      # qu'il avait bel et bien remonte des alertes. Un controle qui reussit
+      # silencieusement est pire qu'un controle absent : il donne une
+      # confiance injustifiee.
+      status: ${{ steps.verdict.outcome }}
     steps:
       - uses: actions/checkout@v5
 
@@ -574,11 +604,20 @@ jobs:
               -J zap-report.json \
               -w zap-report.md
 
-      - name: Resume dans le rapport du pipeline
+      # Le verdict vient d'ICI, pas du code de sortie de ZAP : voir
+      # scripts/zap-verdict.py pour le detail du raisonnement.
+      - name: Verdict ZAP (echec a partir du risque Moyen)
+        id: verdict
         if: always()
+        continue-on-error: true
+        run: python3 scripts/zap-verdict.py zap-out/zap-report.json
+
+      - name: Detail du rapport ZAP
+        if: always()
+        continue-on-error: true
         run: |
           {
-            echo "## OWASP ZAP (DAST)"
+            echo "### Detail des alertes"
             if [ -f zap-out/zap-report.md ]; then
               cat zap-out/zap-report.md
             else
