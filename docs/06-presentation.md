@@ -221,7 +221,7 @@ docker compose up --build
 # puis http://localhost:8000/docs
 
 # La chaine de securite en local (necessite Docker)
-./scripts/scan-local.ps1
+# voir la section "Lancer chaque outil soi-meme"
 ```
 
 `scripts/scan-local.ps1` rejoue Semgrep, Trivy et Hadolint en conteneurs et

@@ -37,15 +37,11 @@ SORTIE_PDF = RACINE / "rapport-devsecops.pdf"
 DEPOT = "https://github.com/majdch22/devsecops-fastapi"
 
 # Les documents, dans l'ordre du rapport.
+# Le PDF est volontairement limite a un seul document de synthese : les
+# documents de travail (00-plan, 03-findings, 05-pipeline...) restent dans le
+# depot pour le detail, mais un rapport de 75 pages ne se lit pas.
 CHAPITRES = [
-    ("00", "00-plan.md", "Plan et perimetre"),
-    ("01", "01-etat-initial.md", "Etat initial"),
-    ("02", "02-outils.md", "Les outils"),
-    ("03", "03-findings.md", "Vulnerabilites decouvertes"),
-    ("04", "04-corrections.md", "Corrections apportees"),
-    ("05", "05-pipeline.md", "Architecture du pipeline"),
-    ("07", "07-ou-et-comment.md", "Ou chaque outil est implemente, et comment le lancer"),
-    ("06", "06-presentation.md", "Guide de presentation"),
+    ("01", "RAPPORT.md", "Rapport"),
 ]
 
 NAVIGATEURS = [
@@ -290,7 +286,7 @@ def annexe_captures() -> str:
 
     presentes = sum(1 for _, nom, _, _ in entrees if (CAPTURES / nom).exists())
     morceaux = [
-        '<h1 id="annexe-a">Annexe A &mdash; Captures d\'ecran</h1>',
+        '<h1 id="annexe-a">Annexe &mdash; Captures d\'ecran</h1>',
         f"<p>{presentes} capture(s) sur {len(entrees)} prevues sont incluses "
         "dans ce rapport.</p>",
     ]
@@ -375,8 +371,7 @@ def construire_html() -> str:
   <h1 class="premier">Sommaire</h1>
   <ol>
     {liens}
-    <li><a href="#annexe-a">Annexe A &mdash; Captures d'ecran</a></li>
-    <li><a href="#annexe-b">Annexe B &mdash; Sorties brutes des outils</a></li>
+    <li><a href="#annexe-a">Annexe &mdash; Captures d'ecran</a></li>
   </ol>
 </div>"""
 
@@ -389,7 +384,7 @@ def construire_html() -> str:
         md = reecrire_liens(lire(chemin))
         # Le premier titre de niveau 1 du document porte l'ancre du chapitre.
         html = en_html(md)
-        html = re.sub(r"<h1>", f'<h1 id="chap-{num}">', html, count=1)
+        html = re.sub(r"<h1>", f'<h1 class="premier" id="chap-{num}">', html, count=1)
         if "<h1" not in html:
             html = f'<h1 id="chap-{num}">{titre}</h1>' + html
         corps.append(html)
@@ -404,10 +399,8 @@ def construire_html() -> str:
 </head>
 <body>
 {couverture}
-{sommaire}
 {"".join(corps)}
 {annexe_captures()}
-{annexe_preuves()}
 </body>
 </html>"""
 
