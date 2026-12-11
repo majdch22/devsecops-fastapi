@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport DevSecOps &mdash; Majd Chorfi</title>
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+
+:root {
+  --encre: #1a1a1a;
+  --doux: #555;
+  --trait: #d6d6d6;
+  --fond-code: #f6f7f8;
+  --accent: #0b4f6c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", Calibri, -apple-system, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--encre);
+  margin: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- page de couverture ---------- */
+.couverture {
+  height: 252mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  page-break-after: always;
+  text-align: center;
+}
+.couverture .surtitre {
+  font-size: 11pt; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--doux); margin-bottom: 14mm;
+}
+.couverture h1 {
+  font-size: 30pt; line-height: 1.15; margin: 0 0 6mm 0;
+  border: none; padding: 0; color: var(--accent);
+}
+.couverture .sous-titre {
+  font-size: 13pt; color: var(--doux); font-weight: 400; margin-bottom: 18mm;
+}
+.couverture .filet { width: 28mm; height: 2px; background: var(--accent);
+                     margin: 0 auto 18mm auto; }
+.couverture dl {
+  display: grid; grid-template-columns: auto auto; gap: 3mm 8mm;
+  justify-content: center; font-size: 11pt; margin: 0;
+}
+.couverture dt { text-align: right; color: var(--doux); }
+.couverture dd { text-align: left; margin: 0; font-weight: 600; }
+.couverture .lien { margin-top: 16mm; font-size: 9.5pt; color: var(--doux); }
+
+/* ---------- sommaire ---------- */
+.sommaire { page-break-after: always; }
+.sommaire ol { list-style: none; padding-left: 0; counter-reset: ch; }
+.sommaire li {
+  counter-increment: ch; padding: 2.2mm 0;
+  border-bottom: 1px dotted var(--trait); font-size: 11pt;
+}
+.sommaire li::before {
+  content: counter(ch) ". "; color: var(--accent); font-weight: 700;
+  margin-right: 2mm;
+}
+
+/* ---------- titres ---------- */
+h1 {
+  font-size: 19pt; color: var(--accent); margin: 0 0 7mm 0;
+  padding-bottom: 3mm; border-bottom: 2px solid var(--accent);
+  page-break-before: always; page-break-after: avoid;
+}
+h1.premier { page-break-before: avoid; }
+h2 { font-size: 14pt; margin: 8mm 0 3mm 0; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 6mm 0 2mm 0; page-break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 4mm 0 2mm 0; page-break-after: avoid;
+     color: var(--doux); }
+
+p { margin: 0 0 3mm 0; orphans: 3; widows: 3; }
+
+/* ---------- code ---------- */
+pre {
+  background: var(--fond-code); border: 1px solid var(--trait);
+  border-left: 3px solid var(--accent);
+  padding: 3mm 4mm; font-size: 8.3pt; line-height: 1.4;
+  white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere;
+  page-break-inside: avoid; margin: 3mm 0; border-radius: 2px;
+}
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9pt; background: var(--fond-code);
+  padding: .4mm 1.2mm; border-radius: 2px;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* ---------- tableaux ---------- */
+table {
+  border-collapse: collapse; width: 100%; margin: 3mm 0;
+  font-size: 9pt; page-break-inside: avoid;
+}
+th, td {
+  border: 1px solid var(--trait); padding: 1.8mm 2.4mm;
+  text-align: left; vertical-align: top;
+}
+th { background: #eef2f4; font-weight: 600; }
+tr:nth-child(even) td { background: #fafbfb; }
+
+/* ---------- citations ---------- */
+blockquote {
+  margin: 3mm 0; padding: 2.5mm 4mm;
+  border-left: 3px solid var(--accent); background: #f4f8fa;
+  page-break-inside: avoid;
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+ul, ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+hr { border: none; border-top: 1px solid var(--trait); margin: 5mm 0; }
+a { color: var(--accent); text-decoration: none; }
+
+/* ---------- captures d'ecran ---------- */
+figure {
+  margin: 0 0 6mm 0; page-break-inside: avoid;
+  border: 1px solid var(--trait); border-radius: 3px; padding: 2mm;
+}
+figure img { width: 100%; height: auto; display: block; border-radius: 2px; }
+figcaption {
+  font-size: 8.6pt; color: var(--doux); padding: 2mm 1mm 0 1mm;
+  border-top: 1px solid var(--trait); margin-top: 2mm;
+}
+figcaption .nom { font-family: Consolas, monospace; color: var(--accent); }
+.manquante {
+  border: 1.5px dashed #bbb; background: #fcfcfc; border-radius: 3px;
+  padding: 7mm 4mm; text-align: center; color: #888;
+  margin-bottom: 6mm; page-break-inside: avoid;
+}
+.manquante .nom {
+  font-family: Consolas, monospace; font-size: 9.5pt;
+  color: var(--accent); display: block; margin-bottom: 1.5mm;
+}
+.manquante .quoi { font-size: 9pt; }
+.serie { margin-top: 7mm; }
+
+.note {
+  background: #fff8e6; border: 1px solid #e8d79a; border-left: 3px solid #d4a72c;
+  padding: 3mm 4mm; margin: 4mm 0; font-size: 9.5pt; border-radius: 2px;
+  page-break-inside: avoid;
+}
+.preuve { page-break-inside: auto; margin-bottom: 6mm; }
+.preuve h3 { font-family: Consolas, monospace; font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<div class="couverture">
+  <div class="surtitre">Projet DevOps &mdash; ISIMS</div>
+  <h1>Integration d'outils de securite<br>dans un pipeline CI/CD</h1>
+  <div class="sous-titre">Semgrep &middot; Trivy &middot; OWASP ZAP</div>
+  <div class="filet"></div>
+  <dl>
+    <dt>Sujet</dt><dd>DevSecOps</dd>
+    <dt>Etudiant</dt><dd>Majd Chorfi</dd>
+    <dt>Application</dt><dd>API FastAPI (TP3)</dd>
+    <dt>Date</dt><dd>11/12/2026</dd>
+  </dl>
+  <div class="lien">https://github.com/majdch22/devsecops-fastapi</div>
+</div>
+<h1 class="premier" id="chap-01">1. Qu'est-ce que le DevSecOps</h1>
+<h2>Le probleme que cela resout</h2>
+<p>Dans une chaine DevOps classique, la securite arrive <strong>a la fin</strong>. On developpe,<br>
+on teste, on livre — puis, parfois, un audit de securite passe en revue ce qui a<br>
+ete construit. Ce decoupage a deux consequences.</p>
+<p><strong>La premiere est economique.</strong> Une faille trouvee apres la livraison coute<br>
+beaucoup plus cher a corriger qu'une faille trouvee pendant l'ecriture du code.<br>
+Non pas parce que la correction est techniquement plus difficile, mais parce que<br>
+tout ce qui a ete construit par-dessus doit etre revu : le code qui en depend,<br>
+les tests, la documentation, les donnees deja en production.</p>
+<p><strong>La seconde est humaine.</strong> Quand la securite est un controle exterieur qui<br>
+arrive en fin de course, elle est vecue comme un obstacle. L'equipe apprend que<br>
+son travail est refuse, sans avoir eu les moyens de le savoir plus tot.</p>
+<h2>Le principe : deplacer les controles vers la gauche</h2>
+<p>Le DevSecOps consiste a integrer les controles de securite <strong>dans</strong> la chaine<br>
+d'integration continue, de facon automatique, a chaque commit. C'est ce qu'on<br>
+appelle le <em>shift-left</em> : deplacer la verification vers la gauche de la ligne du<br>
+temps, au plus pres du moment ou le code est ecrit.</p>
+<p>Trois consequences concretes :</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Securite en fin de chaine</th>
+<th>DevSecOps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quand</strong></td>
+<td>avant une livraison, parfois</td>
+<td>a chaque commit, toujours</td>
+</tr>
+<tr>
+<td><strong>Qui</strong></td>
+<td>une equipe separee</td>
+<td>la chaine, automatiquement</td>
+</tr>
+<tr>
+<td><strong>Retour</strong></td>
+<td>en jours ou semaines</td>
+<td>en minutes</td>
+</tr>
+</tbody>
+</table>
+<p>Le point important n'est pas « ajouter des outils ». C'est que le resultat des<br>
+outils ait un <strong>effet</strong> : qu'un probleme detecte empeche effectivement le code<br>
+d'avancer. Un outil qui produit un rapport que personne ne lit n'a rien change.</p>
+<h2>Les familles de controles</h2>
+<p>Aucun outil ne voit tout. Chaque famille regarde un objet different, a un moment<br>
+different — et c'est leur combinaison qui donne une couverture utile.</p>
+<table>
+<thead>
+<tr>
+<th>Famille</th>
+<th>Ce qu'elle examine</th>
+<th>Ce qu'elle trouve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SAST</strong></td>
+<td>le code source, sans l'executer</td>
+<td>injections, mauvaises configurations, motifs dangereux</td>
+</tr>
+<tr>
+<td><strong>SCA</strong></td>
+<td>les dependances declarees</td>
+<td>bibliotheques vulnerables (CVE connues)</td>
+</tr>
+<tr>
+<td><strong>Secrets</strong></td>
+<td>le code et l'historique git</td>
+<td>mots de passe, cles d'API en dur</td>
+</tr>
+<tr>
+<td><strong>Conteneur</strong></td>
+<td>l'image construite</td>
+<td>CVE des paquets systeme, image non durcie</td>
+</tr>
+<tr>
+<td><strong>IaC / config</strong></td>
+<td>Dockerfile, manifestes</td>
+<td>execution en root, absence de controle de sante</td>
+</tr>
+<tr>
+<td><strong>DAST</strong></td>
+<td>l'application <strong>en marche</strong></td>
+<td>en-tetes manquants, comportement reel</td>
+</tr>
+</tbody>
+</table>
+<p>La difference entre SAST et DAST est la plus importante a saisir : le SAST lit le<br>
+code et peut donc designer la ligne fautive, mais il ne sait pas ce que<br>
+l'application fait reellement une fois demarree. Le DAST interroge l'application<br>
+comme le ferait un attaquant, et voit donc le comportement reel — mais il ne peut<br>
+pas dire <em>ou</em> est le probleme dans le code.</p>
+<hr>
+<h1>2. Le point de depart</h1>
+<h2>L'application</h2>
+<p>Une API REST ecrite avec <strong>FastAPI</strong>, heritee du TP3. Quatre routes :</p>
+<table>
+<thead>
+<tr>
+<th>Methode</th>
+<th>Route</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>message d'accueil</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/greeting</code></td>
+<td>salutation personnalisee</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/soustraction</code></td>
+<td>soustraction de deux nombres</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/remove/{id}</code></td>
+<td>suppression d'un element</td>
+</tr>
+</tbody>
+</table>
+<h2>Ce qui existait deja</h2>
+<p>Le pipeline du TP3 contenait trois controles, tous de <strong>qualite</strong>, aucun de<br>
+securite :</p>
+<ul>
+<li><code>pylint</code> — style et qualite du code, note sur 10</li>
+<li><code>pytest</code> — 14 tests unitaires</li>
+<li><code>pytest-cov</code> — couverture de code, seuil a 90 %</li>
+</ul>
+<p>Ce pipeline etait <strong>vert</strong>. C'est le point de depart le plus instructif du<br>
+projet : un pipeline vert ne dit rien de la securite d'une application s'il ne<br>
+contient aucun controle de securite. Il dit seulement que le code est propre et<br>
+que les tests passent.</p>
+<blockquote>
+<p>Avant ce projet, l'onglet <em>Security</em> du depot etait vide. Non pas parce qu'il<br>
+n'y avait aucune faille, mais parce que <strong>rien ne les cherchait</strong>.</p>
+</blockquote>
+<h2>Methode : deux branches</h2>
+<p>Pour pouvoir prouver qu'une correction corrige quelque chose, il faut pouvoir<br>
+montrer l'etat « avant ». Le depot est donc organise en deux branches<br>
+permanentes :</p>
+<table>
+<thead>
+<tr>
+<th>Branche</th>
+<th>Contenu</th>
+<th>Pipeline attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td>code <strong>vulnerable</strong> + chaine de securite complete</td>
+<td><strong>rouge</strong></td>
+</tr>
+<tr>
+<td><code>fix/durcissement-securite</code></td>
+<td>les corrections</td>
+<td><strong>vert</strong></td>
+</tr>
+</tbody>
+</table>
+<p>La preuve n'est donc pas une capture d'ecran que l'on pourrait contester : c'est<br>
+une branche que l'on peut relancer a tout moment, et qui redetecte les memes<br>
+failles.</p>
+<hr>
+<h1>3. Les outils integres</h1>
+<h2>Les trois outils exiges par le sujet</h2>
+<h3>Semgrep — analyse du code source (SAST)</h3>
+<p>Semgrep cherche des <strong>motifs</strong> dans le code. Sa force est d'etre a mi-chemin<br>
+entre le <code>grep</code> et l'analyse syntaxique complete : une regle Semgrep s'ecrit<br>
+presque comme le code qu'elle cherche, mais elle est appliquee sur l'arbre<br>
+syntaxique, elle resiste donc au formatage, aux noms de variables et aux sauts<br>
+de ligne.</p>
+<p>On l'utilise avec trois paquets publics de regles (<code>p/python</code>,<br>
+<code>p/security-audit</code>, <code>p/secrets</code>) <strong>et deux regles ecrites specialement pour ce<br>
+projet</strong> — c'est la partie la plus interessante, detaillee en section 4.</p>
+<h3>Trivy — dependances, image, configuration, secrets</h3>
+<p>Trivy est le couteau suisse de la chaine. Il fait a lui seul quatre familles de<br>
+controles, et c'est pour cela qu'il apparait a plusieurs endroits du pipeline :</p>
+<table>
+<thead>
+<tr>
+<th>Usage</th>
+<th>Ce qu'il examine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trivy fs</code></td>
+<td>dependances declarees, secrets, configuration du Dockerfile</td>
+</tr>
+<tr>
+<td><code>trivy image</code></td>
+<td>CVE des paquets systeme et Python <strong>dans l'image construite</strong></td>
+</tr>
+<tr>
+<td><code>trivy image --format cyclonedx</code></td>
+<td>SBOM : inventaire de ce qu'on livre</td>
+</tr>
+</tbody>
+</table>
+<p>La distinction entre les deux premiers est essentielle. <code>trivy fs</code> lit ce que le<br>
+projet <strong>declare</strong> ; <code>trivy image</code> examine ce qui est <strong>reellement livre</strong>. Les<br>
+deux peuvent differer, et c'est precisement la que les problemes se cachent.</p>
+<h3>OWASP ZAP — attaque l'application en marche (DAST)</h3>
+<p>ZAP est le seul outil de la chaine qui ne lit pas le code. Il demarre<br>
+l'application, l'interroge, et observe ses reponses — exactement comme le ferait<br>
+un attaquant.</p>
+<p>Pour une API, on utilise <code>zap-api-scan.py</code> pilote par la specification<br>
+<strong>OpenAPI</strong> que FastAPI expose gratuitement sur <code>/openapi.json</code>. ZAP recoit ainsi<br>
+la liste exacte des routes, methodes et parametres : il n'a rien a deviner, et la<br>
+couverture du scan est complete par construction.</p>
+<h2>Les cinq outils ajoutes en complement</h2>
+<table>
+<thead>
+<tr>
+<th>Outil</th>
+<th>Pourquoi l'ajouter alors qu'on a deja les trois precedents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gitleaks</strong></td>
+<td>Trivy ne voit que l'arbre de travail courant. Un secret commite puis retire au commit suivant <strong>reste dans l'historique git</strong>, et reste donc compromis. Gitleaks parcourt tout l'historique.</td>
+</tr>
+<tr>
+<td><strong>Bandit</strong></td>
+<td>Second SAST Python, modele de regles different de Semgrep. Le recouvrement est volontaire : comparer deux SAST sur le meme code est un resultat en soi (voir section 6).</td>
+</tr>
+<tr>
+<td><strong>pip-audit</strong></td>
+<td>Edite par la PyPA, il s'appuie sur la base d'avis officielle de PyPI, <strong>differente</strong> de celle de Trivy. Deux bases valent mieux qu'une.</td>
+</tr>
+<tr>
+<td><strong>Hadolint</strong></td>
+<td>Specialise Dockerfile. Il connait des regles que Trivy n'a pas — et inversement : Hadolint ne detecte <strong>pas</strong> l'execution en root quand aucune directive <code>USER</code> n'est presente.</td>
+</tr>
+<tr>
+<td><strong>Dependabot</strong></td>
+<td>Les autres outils <em>signalent</em>. Dependabot <em>propose la correction</em>, sous forme de pull request automatique.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1>4. Comment les outils sont integres dans nos fichiers</h1>
+<h2>Vue d'ensemble : quatre jobs</h2>
+<p>Tout le pipeline tient dans <strong><code>.github/workflows/ci.yml</code></strong>, organise en quatre<br>
+jobs :</p>
+<pre><code>  qualite            pylint, tests unitaires, couverture
+  securite_code      Semgrep, Trivy (depot), Bandit, pip-audit,
+                     Gitleaks, Hadolint
+  securite_image     build, Trivy (CVE image), SBOM, puis OWASP ZAP
+                     contre l'application demarree
+                            |
+                            v
+  barriere           lit tous les verdicts et decide : rouge ou vert
+</code></pre>
+<h2>Le principe de conception : scanner d'abord, bloquer a la fin</h2>
+<p>C'est le choix d'architecture le plus important du projet.</p>
+<p><strong>Aucun scanner ne fait echouer le pipeline directement.</strong> Chaque etape de scan<br>
+porte <code>continue-on-error: true</code>, va jusqu'au bout, publie son rapport, et expose<br>
+son resultat sous forme de verdict. Un seul job — <code>barriere</code> — applique la<br>
+politique et decide de la couleur finale.</p>
+<p>La raison est pratique : si un scanner de la deuxieme etape faisait echouer le<br>
+pipeline immediatement, il annulerait les jobs suivants, et l'on perdrait<br>
+justement les rapports que l'on veut lire. On veut <strong>tous</strong> les resultats, puis<br>
+une decision.</p>
+<p>Concretement, chaque outil est une etape avec un identifiant :</p>
+<pre><code class="language-yaml">- name: Semgrep (SAST)
+  id: semgrep
+  continue-on-error: true      # ne fait pas tomber le job
+  run: semgrep scan --config=... --error .
+</code></pre>
+<p>Le job expose ensuite ce resultat :</p>
+<pre><code class="language-yaml">outputs:
+  semgrep:  ${{ steps.semgrep.outcome }}
+  trivy_fs: ${{ steps.trivy_fs.outcome }}
+</code></pre>
+<h2>Carte d'implementation</h2>
+<table>
+<thead>
+<tr>
+<th>Outil</th>
+<th>Job</th>
+<th>Fichier de configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Semgrep</strong></td>
+<td><code>securite_code</code></td>
+<td><code>.semgrep/rules/fastapi-projet.yml</code></td>
+</tr>
+<tr>
+<td><strong>Trivy</strong> (depot)</td>
+<td><code>securite_code</code></td>
+<td>options dans le workflow</td>
+</tr>
+<tr>
+<td><strong>Trivy</strong> (image + SBOM)</td>
+<td><code>securite_image</code></td>
+<td>options dans le workflow</td>
+</tr>
+<tr>
+<td><strong>OWASP ZAP</strong></td>
+<td><code>securite_image</code></td>
+<td><code>scripts/zap-verdict.py</code></td>
+</tr>
+<tr>
+<td>Gitleaks</td>
+<td><code>securite_code</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Bandit</td>
+<td><code>securite_code</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>pip-audit</td>
+<td><code>securite_code</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hadolint</td>
+<td><code>securite_code</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dependabot</td>
+<td>hors pipeline</td>
+<td><code>.github/dependabot.yml</code></td>
+</tr>
+<tr>
+<td><strong>La barriere</strong></td>
+<td><code>barriere</code></td>
+<td>politique en section 4.6</td>
+</tr>
+</tbody>
+</table>
+<h2>Semgrep : nos deux regles maison</h2>
+<p>C'est la partie la plus specifique du travail. Les paquets publics ne connaissent<br>
+pas les conventions de <em>notre</em> application ; deux regles ont donc ete ecrites<br>
+dans <code>.semgrep/rules/fastapi-projet.yml</code>.</p>
+<p><strong>Regle 1 — une route destructrice sans authentification</strong> (CWE-306)</p>
+<p>Elle signale tout <code>@app.delete</code> ou <code>@app.put</code> qui n'a <strong>ni</strong> un parametre<br>
+<code>Depends(...)</code>, <strong>ni</strong> un <code>dependencies=[...]</code> dans le decorateur :</p>
+<pre><code class="language-yaml">- id: fastapi-route-destructrice-sans-authentification
+  severity: ERROR
+  patterns:
+    - pattern-either:
+        - pattern: |
+            @$APP.delete(...)
+            def $FONC(...): ...
+        - pattern: |
+            @$APP.put(...)
+            def $FONC(...): ...
+    - pattern-not: |
+        @$APP.$METHODE(..., dependencies=[...], ...)
+        def $FONC(...): ...
+    - pattern-not: |
+        @$APP.$METHODE(...)
+        def $FONC(..., $X = Depends(...), ...): ...
+</code></pre>
+<p><strong>Regle 2 — divulgation d'informations d'infrastructure</strong> (CWE-200)</p>
+<p>Elle signale un appel a <code>socket.gethostname()</code> a l'interieur d'une route : le nom<br>
+de machine et l'IP interne n'ont rien a faire dans une reponse HTTP.</p>
+<p>Les deux regles ont ete <strong>verifiees comme declenchant reellement</strong> sur le code de<br>
+la branche <code>main</code> ; la sortie est archivee dans<br>
+<code>docs/security/baseline/semgrep-regles-custom-baseline.txt</code>.</p>
+<h2>ZAP : pourquoi un script de verdict</h2>
+<p>C'est le point le plus instructif de toute l'integration.</p>
+<p><code>zap-api-scan.py</code> <strong>sort avec le code 0 meme quand il a trouve des alertes.</strong> Ses<br>
+regles sont en mode WARN par defaut, et seules les regles en mode FAIL<br>
+influencent le code de sortie.</p>
+<p>Sur la branche vulnerable, ZAP avait donc parfaitement detecte les en-tetes de<br>
+securite manquants, les avait ecrits dans son rapport — <strong>et le job etait vert.</strong></p>
+<p>D'ou <code>scripts/zap-verdict.py</code> : il lit le rapport JSON, compte les alertes par<br>
+niveau de risque, et applique <strong>notre</strong> seuil.</p>
+<pre><code class="language-python">SEUIL_BLOQUANT = 2        # 0 informatif, 1 faible, 2 moyen, 3 eleve
+
+for alerte in rapport[&quot;site&quot;][0][&quot;alerts&quot;]:
+    niveau = int(alerte[&quot;riskcode&quot;])
+    compte[niveau] += 1
+
+if bloquantes &gt; 0:
+    sys.exit(1)           # c'est CE code de sortie qui devient le verdict
+</code></pre>
+<p>Le workflow prend alors son verdict de l'etape d'evaluation, <strong>pas</strong> de ZAP :</p>
+<pre><code class="language-yaml">outputs:
+  zap: ${{ steps.verdict.outcome }}     # et non steps.scan.outcome
+</code></pre>
+<h2>La barriere : la politique de blocage</h2>
+<table>
+<thead>
+<tr>
+<th>Controle</th>
+<th>Bloquant</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semgrep</td>
+<td><strong>oui</strong></td>
+<td>failles dans notre code</td>
+</tr>
+<tr>
+<td>Trivy depot</td>
+<td><strong>oui</strong></td>
+<td>dependances vulnerables, secrets</td>
+</tr>
+<tr>
+<td>Trivy image</td>
+<td><strong>oui</strong></td>
+<td>CVE de ce qu'on livre reellement</td>
+</tr>
+<tr>
+<td>OWASP ZAP</td>
+<td><strong>oui</strong></td>
+<td>comportement reel de l'application</td>
+</tr>
+<tr>
+<td>Bandit</td>
+<td><strong>oui</strong></td>
+<td>second avis SAST</td>
+</tr>
+<tr>
+<td>Gitleaks</td>
+<td><strong>oui</strong></td>
+<td>un secret fuite est definitif</td>
+</tr>
+<tr>
+<td>pip-audit</td>
+<td><strong>oui</strong></td>
+<td>second avis SCA</td>
+</tr>
+<tr>
+<td>Hadolint</td>
+<td>non</td>
+<td>bonnes pratiques, pas des failles exploitables</td>
+</tr>
+</tbody>
+</table>
+<p>Le code applique une regle qui merite d'etre soulignee :</p>
+<pre><code class="language-bash">if [ &quot;$verdict&quot; = &quot;success&quot; ]; then
+    # PASS
+elif [ &quot;$bloquant&quot; = &quot;oui&quot; ]; then
+    echec=1
+fi
+</code></pre>
+<p>La condition teste <code>= "success"</code>, et <strong>tout le reste</strong> compte comme un echec —<br>
+y compris un verdict <strong>vide</strong>, qui signifie que l'etape n'a jamais tourne. C'est<br>
+l'<strong>echec en mode ferme</strong> : un controle qui n'a pas pu s'executer ne doit jamais<br>
+passer pour un controle reussi. La section 6 montre que cette precaution a servi.</p>
+<hr>
+<h1>5. Les vulnerabilites decouvertes</h1>
+<p>Douze vulnerabilites, toutes corrigees. Le registre complet se trouve dans<br>
+<code>docs/03-findings.md</code> ; voici la synthese, puis trois cas en detail.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Vulnerabilite</th>
+<th>Severite</th>
+<th>Detecte par</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>CORS permissif combine aux credentials</td>
+<td><strong>Elevee</strong></td>
+<td>Semgrep (regle publique)</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Suppression de donnees sans authentification</td>
+<td><strong>Elevee</strong></td>
+<td>Semgrep (<strong>regle maison</strong>)</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Divulgation du hostname et de l'IP interne</td>
+<td>Moyenne</td>
+<td>Semgrep (<strong>regle maison</strong>)</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Dependances non epinglees</td>
+<td>Moyenne</td>
+<td>Constat + Trivy</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Conteneur execute en <code>root</code></td>
+<td><strong>Elevee</strong></td>
+<td>Trivy config</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Outils de developpement livres en production</td>
+<td>Moyenne</td>
+<td>Constat</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Image de base complete : 1,74 Go</td>
+<td><strong>Elevee</strong></td>
+<td>Trivy image</td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>COPY . .</code> sans <code>.dockerignore</code> : <code>.git</code> dans l'image</td>
+<td>Moyenne</td>
+<td>Trivy secret</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Absence de <code>HEALTHCHECK</code></td>
+<td>Faible</td>
+<td>Trivy config</td>
+</tr>
+<tr>
+<td>10</td>
+<td>En-tetes de securite HTTP absents</td>
+<td>Moyenne</td>
+<td><strong>OWASP ZAP</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Fichier de verrouillage orphelin : 1 CVE critique</td>
+<td><strong>Critique</strong></td>
+<td>Trivy fs</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Image de base en retard : 9 CVE HIGH</td>
+<td><strong>Elevee</strong></td>
+<td>Trivy image</td>
+</tr>
+</tbody>
+</table>
+<h2>VULN-01 — CORS permissif combine aux credentials</h2>
+<p>Le code contenait :</p>
+<pre><code class="language-python">app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[&quot;*&quot;],        # n'importe quelle origine
+    allow_credentials=True,     # ... avec les cookies
+)
+</code></pre>
+<p>Pris separement, chacun de ces deux reglages se defend. <strong>Ensemble, ils forment<br>
+une faille</strong>, et c'est ce que la regle <code>wildcard-cors</code> de Semgrep a signale.</p>
+<p>Pour comprendre pourquoi, il a fallu aller lire le code de Starlette, la<br>
+bibliotheque sous FastAPI. Normalement, un navigateur refuse d'envoyer les<br>
+cookies vers une reponse portant <code>Access-Control-Allow-Origin: *</code> : c'est une<br>
+protection du navigateur lui-meme. Mais dans ce cas precis, Starlette ne renvoie<br>
+pas l'etoile — il <strong>renvoie l'origine de l'appelant</strong>, accompagnee de<br>
+<code>Access-Control-Allow-Credentials: true</code>.</p>
+<p>La protection du navigateur est donc contournee : n'importe quel site peut<br>
+appeler l'API <strong>avec la session de la victime</strong>, et lire la reponse.</p>
+<p><strong>Correction</strong> — liste blanche d'origines, configurable par variable<br>
+d'environnement, qui refuse explicitement l'etoile :</p>
+<pre><code class="language-python">ORIGINES_AUTORISEES = [
+    origine.strip()
+    for origine in os.getenv(&quot;CORS_ALLOW_ORIGINS&quot;, &quot;http://localhost:3000&quot;).split(&quot;,&quot;)
+    if origine.strip() and origine.strip() != &quot;*&quot;
+]
+</code></pre>
+<h2>VULN-02 — Suppression de donnees sans authentification</h2>
+<pre><code class="language-python">@app.delete(&quot;/remove/{item_id}&quot;)      # aucune authentification
+def remove(item_id: int):
+    ...
+</code></pre>
+<p>N'importe qui pouvait supprimer n'importe quel element. C'est <strong>notre regle<br>
+Semgrep maison</strong> qui l'a trouve — aucun paquet public ne connait cette<br>
+convention.</p>
+<p><strong>Correction</strong> — une dependance d'authentification par cle d'API, avec une<br>
+comparaison a <strong>temps constant</strong> :</p>
+<pre><code class="language-python">def verifier_cle_api(x_api_key: str = Header(default=&quot;&quot;)) -&gt; None:
+    if not secrets.compare_digest(x_api_key, CLE_API):
+        raise HTTPException(status_code=401, ...)
+
+@app.delete(&quot;/remove/{item_id}&quot;, dependencies=[Depends(verifier_cle_api)])
+def remove(item_id: int): ...
+</code></pre>
+<p><code>secrets.compare_digest</code> plutot que <code>==</code> : une comparaison ordinaire s'arrete au<br>
+premier caractere different, et le temps de reponse renseigne alors un attaquant<br>
+sur le nombre de caracteres corrects. C'est une <strong>attaque temporelle</strong>, et elle<br>
+permet de reconstruire une cle caractere par caractere.</p>
+<h2>VULN-11 — Un fichier de verrouillage que personne n'utilisait</h2>
+<p>Celui-ci n'etait pas prevu, et c'est le plus instructif.</p>
+<p>La chaine a tourne sur la branche <strong>deja corrigee</strong>. Tout etait vert, sauf Trivy,<br>
+qui signalait deux CVE dans <code>uv.lock</code> — un fichier herite du TP2 :</p>
+<table>
+<thead>
+<tr>
+<th>Bibliotheque</th>
+<th>CVE</th>
+<th>Severite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certifi</code></td>
+<td>CVE-2026-144304</td>
+<td><strong>CRITIQUE</strong></td>
+</tr>
+<tr>
+<td><code>dnspython</code></td>
+<td>CVE-2026-128089</td>
+<td>Elevee</td>
+</tr>
+</tbody>
+</table>
+<p>Verification faite, <strong>rien</strong> ne referencait ce fichier : ni le <code>Dockerfile</code>, ni le<br>
+workflow, ni <code>.dockerignore</code>. Le projet portait <strong>trois declarations de<br>
+dependances concurrentes</strong> — <code>requirements.txt</code> (la seule reellement installee),<br>
+<code>pyproject.toml</code> et <code>uv.lock</code> — et les deux dernieres ne servaient a rien. C'est<br>
+exactement pour cela que personne ne les avait jamais mises a jour.</p>
+<p><strong>Correction</strong> — une seule source de verite : <code>uv.lock</code> supprime, dependances<br>
+retirees de <code>pyproject.toml</code>.</p>
+<p>Le choix de methode importe : on pouvait faire taire l'alerte avec un<br>
+<code>.trivyignore</code>. Cela aurait masque le probleme sans le resoudre. Supprimer le<br>
+fichier n'est defendable que parce qu'il <strong>n'etait la source de verite de rien</strong> —<br>
+et c'est verifie, pas suppose.</p>
+<blockquote>
+<p><strong>On ne corrige pas ce qu'on ne sait pas qu'on livre.</strong> Le danger n'etait pas<br>
+la CVE : c'etait l'existence d'un fichier que plus personne ne regardait.</p>
+</blockquote>
+<hr>
+<h1>6. Le resultat le plus important : des controles qui mentent</h1>
+<p>En faisant tourner la chaine sur du code <strong>volontairement vulnerable</strong>, on a<br>
+verifie que les outils trouvaient bien quelque chose. Deux surprises, opposees.</p>
+<h2>6.1 Quatre controles sur huit sont passes au vert</h2>
+<table>
+<thead>
+<tr>
+<th>Controle</th>
+<th>Attendu</th>
+<th>Obtenu</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OWASP ZAP</strong></td>
+<td>echec</td>
+<td><strong>vert</strong></td>
+<td>sort en 0 : ses regles sont en WARN par defaut</td>
+</tr>
+<tr>
+<td><strong>Hadolint</strong></td>
+<td>echec</td>
+<td><strong>vert</strong></td>
+<td>l'action ne tombe pas sur un avertissement, contrairement a la CLI</td>
+</tr>
+<tr>
+<td><strong>Bandit</strong></td>
+<td>echec</td>
+<td>vert</td>
+<td>ses regles ne couvrent ni le CORS ni l'authentification manquante</td>
+</tr>
+<tr>
+<td><strong>pip-audit</strong></td>
+<td>echec</td>
+<td>vert</td>
+<td>il resout les versions non epinglees et audite la derniere, pas celle livree</td>
+</tr>
+</tbody>
+</table>
+<p>Le cas de ZAP est le plus frappant : il <strong>avait</strong> detecte les en-tetes manquants<br>
+et les avait ecrits dans son rapport. Le job etait vert quand meme.</p>
+<p><strong>Corrections apportees a la chaine</strong> : <code>scripts/zap-verdict.py</code> pour ZAP,<br>
+<code>failure-threshold: warning</code> explicite pour Hadolint. Pour Bandit et pip-audit,<br>
+rien a corriger — c'est leur perimetre, et c'est la raison d'etre du<br>
+recouvrement entre outils.</p>
+<h2>6.2 Deux controles n'ont jamais tourne, en affichant du rouge</h2>
+<p>Le pipeline referencait <code>aquasecurity/trivy-action@0.36.0</code>. <strong>Ce tag n'existe<br>
+pas</strong> : le vrai est <code>v0.36.0</code>, avec un <code>v</code>. Les jobs Trivy echouaient donc a<br>
+l'etape « Set up job », <strong>avant d'executer le moindre scan</strong> — a chaque<br>
+execution, y compris sur la branche de base.</p>
+<p>L'erreur a failli passer inapercue, parce qu'un job qui n'arrive pas a demarrer<br>
+s'affiche <strong>en rouge</strong>, exactement comme un job qui a trouve des vulnerabilites.<br>
+Sur du code vulnerable, « Trivy : echec » est precisement ce qu'on attend.</p>
+<p>Le meme piege s'est produit avec Semgrep : l'etape passait<br>
+<code>--text --output=a.txt --sarif --output=b.sarif</code>, or Semgrep refuse un <code>--output</code><br>
+repete et sort sur une erreur d'usage, avant tout scan.</p>
+<h2>6.3 Ce qu'il faut en retenir</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Apparence</th>
+<th>Realite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section 6.1</td>
+<td><strong>vert</strong></td>
+<td>le controle n'a rien verifie</td>
+</tr>
+<tr>
+<td>Section 6.2</td>
+<td><strong>rouge</strong></td>
+<td>le controle n'a jamais demarre</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>La couleur d'un job ne dit rien de ce que le controle a reellement fait.</strong></p>
+</blockquote>
+<p>Ce qui a sauve la chaine, c'est la facon dont la barriere est ecrite : elle<br>
+demande « ce controle a-t-il <strong>confirme son succes</strong> ? » et non « ce controle<br>
+a-t-il signale un probleme ? ». Un verdict vide compte donc comme un echec. Si<br>
+la logique avait ete inversee, trois controles absents seraient passes pour trois<br>
+controles satisfaits.</p>
+<p>Un garde-fou a ete ajoute : <code>scripts/verifier-actions.sh</code> verifie que chaque<br>
+action referencee par le workflow existe reellement.</p>
+<blockquote>
+<p><strong>Un controle qui reussit silencieusement est pire qu'un controle absent</strong>,<br>
+parce qu'il donne une assurance injustifiee.</p>
+</blockquote>
+<hr>
+<h1>7. Les corrections et les resultats mesures</h1>
+<h2>Ce qui a change dans le code</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Correction</th>
+<th>Fichier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Liste blanche d'origines CORS, l'etoile refusee</td>
+<td><code>main.py</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td>Cle d'API, comparaison a temps constant</td>
+<td><code>main.py</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td><code>socket.gethostname()</code> retire de la reponse</td>
+<td><code>main.py</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td>Dependances epinglees, runtime et dev separes</td>
+<td><code>requirements*.txt</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td><code>USER 1001:1001</code>, compte de service sans shell</td>
+<td><code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>06</td>
+<td>Build multi-etapes : outils de build non livres</td>
+<td><code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>07</td>
+<td>Image de base <code>python:3.12-slim</code></td>
+<td><code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>.dockerignore</code>, <code>COPY</code> cible</td>
+<td><code>.dockerignore</code></td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>HEALTHCHECK</code> en forme JSON</td>
+<td><code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Six en-tetes de securite par middleware</td>
+<td><code>main.py</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Source de verite unique pour les dependances</td>
+<td><code>uv.lock</code> supprime</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>apt-get upgrade</code> au build</td>
+<td><code>Dockerfile</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Un detail d'implementation qui compte : l'ordre des middlewares</h3>
+<pre><code class="language-python">app.add_middleware(CORSMiddleware, ...)      # enregistre en premier
+
+@app.middleware(&quot;http&quot;)                      # enregistre APRES -&gt; plus externe
+async def ajouter_entetes_securite(request, call_next):
+    reponse = await call_next(request)
+    for nom, valeur in EN_TETES_SECURITE.items():
+        reponse.headers[nom] = valeur
+    return reponse
+</code></pre>
+<p>Dans Starlette, <strong>le middleware enregistre en dernier est le plus externe</strong>. Les<br>
+en-tetes de securite sont donc ajoutes apres CORS, ce qui garantit qu'ils<br>
+habillent aussi les reponses de pre-vol (<code>OPTIONS</code>). Enregistres avant, ils<br>
+auraient manque ces reponses.</p>
+<h2>Les mesures, avant et apres</h2>
+<p>Toutes ces valeurs proviennent de sorties d'outils brutes, archivees dans le<br>
+depot sous <code>docs/security/baseline/</code> et <code>docs/security/after/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Avant</th>
+<th>Apres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semgrep (3 paquets + 2 regles maison)</td>
+<td><strong>3 findings bloquants</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Trivy config sur le Dockerfile</td>
+<td>DS-0002 HIGH + DS-0026 LOW</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Trivy image, CVE HIGH/CRITICAL</td>
+<td><strong>9 HIGH</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Hadolint</td>
+<td>DL3042</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Taille de l'image</td>
+<td><strong>1,74 Go</strong></td>
+<td><strong>243 Mo</strong></td>
+</tr>
+<tr>
+<td>Tests unitaires</td>
+<td>14</td>
+<td><strong>21</strong></td>
+</tr>
+<tr>
+<td>Couverture de <code>main.py</code></td>
+<td>&gt;= 90 %</td>
+<td><strong>100 %</strong></td>
+</tr>
+<tr>
+<td>pylint</td>
+<td>10,00/10</td>
+<td><strong>10,00/10</strong>, sans <code>disable</code></td>
+</tr>
+</tbody>
+</table>
+<h3>L'image : trois etats, et une lecon</h3>
+<table>
+<thead>
+<tr>
+<th>Etat</th>
+<th>Taille</th>
+<th>CVE HIGH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1 naive (<code>FROM python:3.12</code>)</td>
+<td>1,74 Go</td>
+<td>base complete</td>
+</tr>
+<tr>
+<td>v2 durcie (slim + multi-etapes)</td>
+<td>202 Mo</td>
+<td><strong>9 HIGH</strong></td>
+</tr>
+<tr>
+<td>v3 + correctifs distribution</td>
+<td>243 Mo</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Passer en <code>slim</code> fait tomber l'image de 88 % et donne l'impression que le sujet<br>
+est clos. Trivy a montre qu'il restait 9 CVE HIGH — dans OpenSSL, la glibc et<br>
+zstd — <strong>toutes deja corrigees par Debian</strong>. L'image de base avait simplement du<br>
+retard entre deux reconstructions amont.</p>
+<blockquote>
+<p><strong>Choisir une image de base minimale reduit la surface d'attaque ; cela ne la<br>
+maintient pas a jour.</strong> Deux problemes distincts, et le second est souvent<br>
+oublie parce que le premier donne l'impression d'avoir traite le sujet.</p>
+</blockquote>
+<p>L'arbitrage est assume : <code>apt-get upgrade</code> rend le build <strong>moins<br>
+reproductible</strong>, ce qui est l'inverse de ce qu'on exige pour les dependances<br>
+Python. Les correctifs de distribution sont retro-compatibles par construction et<br>
+portent sur des composants exposes au reseau ; pour une image exposee, la<br>
+fraicheur l'emporte. Et le <strong>SBOM</strong> publie a chaque build enregistre la liste<br>
+exacte de ce qui est livre : la tracabilite est conservee.</p>
+<h2>Chaque correction est verrouillee par un test</h2>
+<p>Sept tests de non-regression ont ete ajoutes (14 -&gt; 21 tests). Ils ne verifient<br>
+pas que le code fonctionne : ils verifient que <strong>la faille ne revient pas</strong>.</p>
+<pre><code class="language-python">def test_cors_refuse_le_joker():
+    &quot;&quot;&quot;Si quelqu'un remet allow_origins=[&quot;*&quot;], ce test casse.&quot;&quot;&quot;
+</code></pre>
+<p>C'est la difference entre corriger une faille et empecher son retour.</p>
+<hr>
+<h1>8. Rejouer la chaine</h1>
+<h2>En ligne</h2>
+<ul>
+<li><strong>Relance manuelle</strong> : Actions -&gt; <em>CI/CD DevSecOps</em> -&gt; <strong>Run workflow</strong>,<br>
+  choisir la branche. Possible grace a <code>workflow_dispatch</code>.</li>
+<li><strong>Automatique</strong> : tout push ou pull request declenche la chaine.</li>
+</ul>
+<h2>En local</h2>
+<p>Tous les outils tournent en conteneur : rien a installer hormis Docker.</p>
+<pre><code class="language-powershell">cd &quot;C:\Users\chorf\OneDrive\Bureau\devops\projet\devsecops-fastapi&quot;
+</code></pre>
+<p><strong>Semgrep</strong></p>
+<pre><code class="language-powershell">docker run --rm -v &quot;${PWD}:/src&quot; -w /src semgrep/semgrep `
+  semgrep scan --config=p/python --config=p/security-audit `
+               --config=p/secrets --config=.semgrep/rules --metrics=off .
+</code></pre>
+<p><strong>Trivy — depot</strong></p>
+<pre><code class="language-powershell">docker run --rm -v &quot;${PWD}:/src&quot; -v trivy-cache:/root/.cache/trivy `
+  aquasec/trivy fs --scanners vuln,secret,misconfig `
+                   --severity CRITICAL,HIGH --ignore-unfixed /src
+</code></pre>
+<p><strong>Trivy — image</strong></p>
+<pre><code class="language-powershell">docker build -t devsecops-fastapi:local .
+docker run --rm -v trivy-cache:/root/.cache/trivy `
+  -v //var/run/docker.sock:/var/run/docker.sock `
+  aquasec/trivy image --severity CRITICAL,HIGH --ignore-unfixed `
+                      devsecops-fastapi:local
+</code></pre>
+<blockquote>
+<p>Lire la legende de Trivy : <code>-</code> signifie « pas analyse », <code>0</code> signifie<br>
+« analyse, rien trouve ». La difference est tout l'objet de VULN-04.</p>
+</blockquote>
+<p><strong>Hadolint</strong></p>
+<pre><code class="language-powershell">docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - &lt; Dockerfile
+</code></pre>
+<p><strong>OWASP ZAP</strong> — en trois temps : demarrer, attaquer, juger.</p>
+<pre><code class="language-powershell">docker run -d --name api-test -p 8000:8000 -e API_KEY=test devsecops-fastapi:local
+
+docker run --rm --network host -v &quot;${PWD}:/zap/wrk&quot; `
+  ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py `
+  -t http://localhost:8000/openapi.json -f openapi -J zap-report.json
+
+python scripts/zap-verdict.py zap-report.json
+docker rm -f api-test
+</code></pre>
+<p><strong>Tests, couverture, qualite</strong></p>
+<pre><code class="language-powershell">pip install -r requirements.txt -r requirements-dev.txt
+pytest --cov=main --cov-report=term-missing
+pylint *.py
+</code></pre>
+<p><strong>L'application</strong></p>
+<pre><code class="language-powershell">docker compose up --build        # puis http://localhost:8000/docs
+</code></pre>
+<p>La route de suppression exige desormais la cle :</p>
+<pre><code class="language-powershell">curl -X DELETE http://localhost:8000/remove/1 -H &quot;X-API-Key: &lt;la-cle&gt;&quot;
+</code></pre>
+<p>Sans cle : <code>401</code>. C'est la correction de VULN-02.</p>
+<hr>
+<h1>9. Conclusion</h1>
+<p>Le travail demande etait d'integrer trois outils de securite dans un pipeline<br>
+CI/CD. Ils le sont, avec cinq outils complementaires, et la chaine detecte puis<br>
+bloque effectivement : la branche <code>main</code> est rouge, la branche corrigee est<br>
+verte, et la demonstration est rejouable a volonte.</p>
+<p>Mais le resultat le plus utile n'est pas la liste des outils installes. C'est ce<br>
+qu'on a appris en verifiant qu'ils fonctionnaient :</p>
+<ul>
+<li><strong>quatre controles sur huit sont passes au vert sur du code vulnerable</strong>, dont<br>
+  un qui avait pourtant ecrit les alertes dans son propre rapport ;</li>
+<li><strong>deux controles affichaient du rouge sans avoir jamais demarre.</strong></li>
+</ul>
+<p>Installer un outil de securite ne suffit donc pas. Il faut verifier qu'il<br>
+detecte reellement, en le confrontant a du code dont on sait qu'il est<br>
+vulnerable — c'est exactement le role de la branche <code>main</code> dans ce projet — et<br>
+construire la barriere de facon a ce qu'un controle muet ne puisse jamais passer<br>
+pour un controle satisfait.</p>
+<h2>Ce qui reste a faire</h2>
+<ul>
+<li>La <strong>protection de branche</strong> rendant la barriere obligatoire n'est pas encore<br>
+  activee : sans elle, un pipeline rouge laisse malgre tout fusionner. C'est la<br>
+  derniere piece qui transforme un rapport en garde-fou.</li>
+<li>Une branche de demonstration portant une regression deliberee (un secret en<br>
+  dur, un <code>eval()</code>) permettrait de prouver le blocage d'une fusion.</li>
+</ul>
+<h1 id="annexe-a">Annexe &mdash; Captures d'ecran</h1>
+<p>0 capture(s) sur 10 prevues sont incluses dans ce rapport.</p>
+<div class="note"><strong>Captures manquantes.</strong> Les emplacements en pointilles ci-dessous attendent une image. Pour les remplir : enregistrer la capture dans <code>docs/screenshots/</code> sous le nom indique, puis relancer <code>python scripts/generer-rapport.py</code>. Les images sont alors integrees automatiquement. Les mesures chiffrees du rapport ne dependent pas des captures : elles sont tracables dans l'annexe B, qui contient les sorties brutes des outils.</div>
+<h2 class="serie">Serie 1 — La branche vulnerable (`main`)</h2>
+<div class="manquante"><span class="nom">01-pipeline-rouge.png</span><span class="quoi">Le pipeline en echec : les 4 jobs, la barriere en rouge<br><em>Ou : Actions > derniere execution sur `main`</em></span></div>
+<div class="manquante"><span class="nom">02-barriere-rouge.png</span><span class="quoi">Le tableau de la barriere, 4 controles bloquants en ECHEC<br><em>Ou : la meme execution > onglet **Summary**</em></span></div>
+<div class="manquante"><span class="nom">03-semgrep-findings.png</span><span class="quoi">Le detail Semgrep : les 3 findings, dont `wildcard-cors`<br><em>Ou : la meme execution > job *2 - Securite : code*</em></span></div>
+<div class="manquante"><span class="nom">04-trivy-cve.png</span><span class="quoi">Les CVE de l'image remontees par Trivy<br><em>Ou : la meme execution > job *3 - Securite : image*</em></span></div>
+<div class="manquante"><span class="nom">05-zap-alertes.png</span><span class="quoi">Les alertes ZAP, en-tetes de securite manquants<br><em>Ou : Summary > section *Alertes ZAP*</em></span></div>
+<div class="manquante"><span class="nom">06-onglet-security.png</span><span class="quoi">Les alertes remontees dans l'onglet Security (SARIF)<br><em>Ou : Security > Code scanning</em></span></div>
+<h2 class="serie">Serie 2 — La branche corrigee</h2>
+<div class="manquante"><span class="nom">07-pipeline-vert.png</span><span class="quoi">Le meme pipeline, tout au vert<br><em>Ou : Actions > derniere execution sur `fix/durcissement-securite`</em></span></div>
+<div class="manquante"><span class="nom">08-barriere-verte.png</span><span class="quoi">Le tableau de la barriere, tous les controles PASS<br><em>Ou : la meme execution > **Summary**</em></span></div>
+<h2 class="serie">Serie 3 — L'application et le resultat</h2>
+<div class="manquante"><span class="nom">09-application.png</span><span class="quoi">L'application qui tourne, Swagger sur `/docs`<br><em>Ou : <http://localhost:8000/docs></em></span></div>
+<div class="manquante"><span class="nom">10-taille-image.png</span><span class="quoi">`docker images` : 1,74 Go contre 243 Mo<br><em>Ou : terminal local</em></span></div>
+</body>
+</html>
