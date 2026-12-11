@@ -1,42 +1,48 @@
-# Dependabot ferme la boucle du DevSecOps.
+# Dependabot ferme la boucle du DevSecOps : Semgrep, Trivy et pip-audit
+# *detectent* les dependances vulnerables, Dependabot *ouvre la Pull Request de
+# correction* -- qui repasse par le meme pipeline de securite que n'importe
+# quelle autre contribution.
 #
-# Semgrep, Trivy et pip-audit *detectent* les dependances vulnerables : ils
-# produisent un constat, que quelqu'un doit ensuite traiter a la main.
-# Dependabot *corrige* : il surveille les mises a jour, ouvre une Pull Request
-# avec le bump de version, et cette PR passe par le meme pipeline de securite
-# que n'importe quelle autre contribution.
-#
-# C'est le seul outil de la chaine qui produise une correction plutot qu'un
-# rapport.
+# Les mises a jour sont REGROUPEES. Sans regroupement, la premiere execution a
+# ouvert sept Pull Requests simultanees, chacune declenchant un pipeline
+# complet (build d'image + scan de CVE + DAST). Le resultat : une file
+# d'attente de runners saturee et des quotas consommes pour rien. Le
+# regroupement reduit cela a une PR par ecosysteme.
 version: 2
 updates:
 
-  # Dependances Python de l'application et du developpement
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels: ["dependances", "securite"]
     commit-message:
       prefix: "deps"
+    groups:
+      python:
+        patterns: ["*"]
 
-  # Image de base du Dockerfile : c'est elle qui porte la majorite des CVE
-  # relevees par Trivy image.
+  # L'image de base porte la majorite des CVE relevees par Trivy image.
   - package-ecosystem: docker
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 2
     labels: ["dependances", "docker", "securite"]
     commit-message:
       prefix: "docker"
 
-  # Les actions GitHub sont du code tiers execute avec acces au depot :
-  # elles font partie de la chaine d'approvisionnement logicielle.
+  # Les actions GitHub sont du code tiers execute avec acces au depot : elles
+  # font partie de la chaine d'approvisionnement logicielle.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 2
     labels: ["ci", "securite"]
     commit-message:
       prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]

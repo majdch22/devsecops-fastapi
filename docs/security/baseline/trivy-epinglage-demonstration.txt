@@ -1,0 +1,49 @@
+Demonstration : l'epinglage des versions conditionne l'analyse de composition
+=============================================================================
+
+Meme outil, meme commande, memes paquets. Seule difference : les versions.
+
+--- 1. SANS epinglage (requirements.txt de la branche de base) --------------
+fastapi
+uvicorn
+httpx
+pytest
+pytest-cov
+pylint
+
+
+Report Summary
+
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│   -    │  -   │        -        │
+└────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+--- 2. AVEC epinglage -------------------------------------------------------
+fastapi==0.100.0
+uvicorn==0.20.0
+
+
+Report Summary
+
+┌──────────────────┬──────┬─────────────────┐
+│      Target      │ Type │ Vulnerabilities │
+├──────────────────┼──────┼─────────────────┤
+│ requirements.txt │ pip  │        0        │
+└──────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+--- Conclusion --------------------------------------------------------------
+Sans epinglage : '-' = Not scanned. Le fichier n'est PAS analyse.
+Avec epinglage : '0' = Clean. Le fichier EST analyse, rien n'est trouve.
+
+La legende de Trivy distingue elle-meme les deux cas. Un rapport sans
+vulnerabilite peut donc signifier 'je n'ai pas regarde' et non 'tout va bien'.

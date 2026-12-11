@@ -17,13 +17,79 @@
 | [VULN-01](#vuln-01) | CORS permissif avec credentials | **Elevee** | Semgrep (regle communautaire) | Ouvert |
 | [VULN-02](#vuln-02) | Suppression de donnees sans authentification | **Elevee** | Semgrep (**regle personnalisee**) | Ouvert |
 | [VULN-03](#vuln-03) | Divulgation du hostname et de l'IP interne | Moyenne | Semgrep (**regle personnalisee**) | Ouvert |
-| [VULN-04](#vuln-04) | Dependances non epinglees — SCA inoperante | Moyenne | Constat + Trivy | Ouvert |
+| [VULN-04](#vuln-04) | Dependances non epinglees — Trivy n'analyse pas le fichier | Moyenne | Constat + Trivy (verifie) | Ouvert |
 | [VULN-05](#vuln-05) | Conteneur execute en `root` | **Elevee** | Trivy config | Ouvert |
 | [VULN-06](#vuln-06) | Outils de developpement livres en production | Moyenne | Constat | Ouvert |
 | [VULN-07](#vuln-07) | Image de base complete : surface d'attaque massive | **Elevee** | Trivy image | Ouvert |
 | [VULN-08](#vuln-08) | `COPY . .` sans `.dockerignore` — `.git` dans l'image | Moyenne | Constat + Trivy secret | Ouvert |
 | [VULN-09](#vuln-09) | Absence de `HEALTHCHECK` | Faible | Trivy config | Ouvert |
 | [VULN-10](#vuln-10) | En-tetes de securite HTTP absents | Moyenne | OWASP ZAP | Ouvert |
+
+---
+
+## 3.2 Le resultat le plus instructif : trois controles ont reussi sur du code vulnerable
+
+La premiere execution du pipeline sur la branche de base a produit un resultat
+qui n'etait pas prevu, et qui vaut plus que tous les autres.
+
+Sur un code contenant dix vulnerabilites identifiees, voici ce que chaque
+controle a repondu :
+
+| Controle | Verdict | Lecture |
+|---|---|---|
+| Semgrep | **ECHEC** | A trouve les 3 findings attendus |
+| Trivy filesystem | **ECHEC** | A trouve les erreurs de configuration |
+| Trivy image | **ECHEC** | A trouve les CVE de `python:3.12` |
+| pylint | PASS | 10/10 — il mesure la qualite, pas la securite |
+| **Bandit** | **PASS** | N'a rien trouve de ce que Semgrep a trouve |
+| **pip-audit** | **PASS** | Voir VULN-04 |
+| **Hadolint** | **PASS** | Alors que la CLI sort en code 1 sur ce fichier |
+| **OWASP ZAP** | **PASS** | Alors qu'il avait remonte des alertes |
+| **Barriere de securite** | **ECHEC** | Le pipeline est rouge : la chaine joue son role |
+
+Quatre controles sur huit sont passes au vert sur du code deliberement
+vulnerable. Chacun pour une raison differente, et chacune instructive :
+
+**Hadolint — le seuil par defaut de l'action.** La CLI `hadolint` sort en code 1
+des le premier avertissement ; l'action GitHub, elle, ne fait pas echouer le job
+pour un simple `warning`. Le `DL3042` etait bien remonte dans le rapport, mais
+le job etait vert. Corrige par un `failure-threshold: warning` explicite.
+
+**OWASP ZAP — les regles sont en avertissement par defaut.**
+`zap-api-scan.py` sort en code 0 tant qu'il n'y a que des avertissements. ZAP
+avait bel et bien detecte les en-tetes de securite manquants : il les a
+signales, puis a rendu un code de sortie 0. Corrige par
+[`scripts/zap-verdict.py`](../scripts/zap-verdict.py), qui lit le rapport JSON
+et applique **notre** seuil (echec a partir du risque Moyen).
+
+**Bandit — il ne cherche pas les memes choses.** Bandit cible des motifs Python
+dangereux (`eval`, `subprocess`, cryptographie faible, `assert` en production).
+Une configuration CORS permissive ou une route non authentifiee ne font pas
+partie de son modele. Ce n'est pas un defaut de l'outil, c'est la demonstration
+qu'« avoir un SAST » ne veut rien dire : il faut savoir **lequel** et **ce
+qu'il couvre**.
+
+**pip-audit — il a bien analyse, mais pas ce qu'on livre.** Voir
+[VULN-04](#vuln-04) : il resout les versions non epinglees et audite « la
+derniere du jour », qui n'est pas forcement celle qui tourne en production.
+
+### Ce qu'il faut en retenir
+
+> **Un controle qui reussit silencieusement est pire qu'un controle absent.**
+
+Un controle absent se voit : il manque une ligne dans le pipeline. Un controle
+qui passe au vert sans rien verifier produit une **confiance injustifiee**, et
+personne ne va le remettre en question — il est vert.
+
+La consequence pratique : **le seuil de blocage de chaque outil doit etre une
+decision explicite de l'equipe**, jamais un effet de bord de la configuration
+par defaut. C'est exactement ce que la politique de
+[`05-pipeline.md`](05-pipeline.md) formalise.
+
+Et c'est la justification retrospective du choix d'architecture du pipeline :
+la barriere `security_gate` lit le verdict de chaque controle **separement**.
+Si l'on s'etait contente de regarder si « le pipeline est vert », les quatre
+controles muets seraient passes inapercus.
 
 ---
 
@@ -169,7 +235,8 @@ l'organisation de l'equipe sans aucun benefice pour le client.
 |---|---|
 | **Severite** | Moyenne |
 | **Emplacement** | `requirements.txt` |
-| **Detecte par** | Constat direct, confirme par l'absence de resultats SCA de Trivy |
+| **Detecte par** | Constat direct, **verifie experimentalement** (voir ci-dessous) |
+| **Preuve** | [`security/baseline/trivy-epinglage-demonstration.txt`](security/baseline/trivy-epinglage-demonstration.txt) |
 
 ### Le fichier en cause
 
@@ -190,14 +257,60 @@ de la meme image, a deux dates differentes, produisent deux logiciels
 differents. En cas d'incident, on ne sait pas ce qui tournait reellement.
 
 **2. Le scan de dependances ne peut rien dire.** C'est la consequence la plus
-importante, et elle est contre-intuitive : **un scan SCA qui ne remonte aucune
-vulnerabilite sur ce fichier n'est pas une bonne nouvelle.** Trivy et pip-audit
-comparent des *versions* a une base de CVE ; sans version, il n'y a rien a
-comparer. Le resultat « 0 vulnerabilite » signifie ici « analyse impossible »,
-pas « aucune faille ».
+importante, et elle est contre-intuitive : **un scan SCA sans resultat sur ce
+fichier n'est pas une bonne nouvelle.** Trivy compare des *versions* a une base
+de CVE ; sans version, il n'y a rien a comparer.
 
-C'est un piege classique : on croit avoir un controle, on n'a qu'un controle
-qui echoue silencieusement.
+### Verification experimentale
+
+Meme outil, meme commande, memes paquets — seules les versions changent
+(preuve complete :
+[`security/baseline/trivy-epinglage-demonstration.txt`](security/baseline/trivy-epinglage-demonstration.txt)) :
+
+```
+--- SANS epinglage (fastapi, uvicorn, ...) ---
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│   -    │  -   │        -        │
+└────────┴──────┴─────────────────┘
+
+--- AVEC epinglage (fastapi==0.100.0, uvicorn==0.20.0) ---
+┌──────────────────┬──────┬─────────────────┐
+│      Target      │ Type │ Vulnerabilities │
+├──────────────────┼──────┼─────────────────┤
+│ requirements.txt │ pip  │        0        │
+└──────────────────┴──────┴─────────────────┘
+
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+```
+
+**La legende de Trivy fait elle-meme la distinction.** Sans epinglage, le
+resultat est `-`, c'est-a-dire **« Not scanned »** : le fichier n'est meme pas
+analyse. Avec epinglage, il devient `0`, c'est-a-dire « analyse, rien trouve ».
+
+Deux resultats qui se ressemblent dans un rapport survole — aucune ligne rouge
+dans les deux cas — et qui veulent dire des choses opposees : « je n'ai pas
+regarde » contre « j'ai regarde, tout va bien ».
+
+### Et pip-audit ?
+
+Le cas de pip-audit est different, et merite d'etre distingue plutot
+qu'amalgame. Contrairement a Trivy, pip-audit **resout** les dependances non
+epinglees : il demande a pip quelle version serait installee aujourd'hui, puis
+audite ce resultat. Son analyse aboutit donc reellement — c'est pourquoi son
+job est passe au vert sur la branche de base.
+
+Le probleme qu'il reste est autre : il audite **la derniere version du jour**,
+pas celle qui a ete construite et deployee. Le verdict ne decrit pas l'artefact
+reellement en production, et deux executions a deux dates differentes peuvent
+donner deux resultats differents sans qu'aucune ligne de code n'ait change.
+
+C'est un piege classique : on croit avoir un controle, on a en realite un
+controle qui ne regarde rien (Trivy) ou qui regarde autre chose que ce qu'on
+livre (pip-audit).
 
 ---
 
